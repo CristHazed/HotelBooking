@@ -27,7 +27,7 @@ class Room(models.Model):
     ROOM_TYPES = [
         ('Standard', 'Standard Room'),
         ('Deluxe', 'Deluxe / Suite'),
-        ('VIP', 'Important Guest'),
+        ('VIP', 'Important Guest')
     ]
     name = models.CharField(max_length=150)                                                     # Name of the Room
     room_number = models.IntegerField(default=200)                                              # Room number
@@ -131,6 +131,7 @@ class VIPRoom(Room):
             total_rate += extra_guests * self.extra_guest_fee
         return total_rate
     
+<<<<<<< HEAD
 class DeluxePlusRoom(Room):
     class Meta:
         proxy = True
@@ -166,9 +167,27 @@ class RoomVariantImage(models.Model):
     def __str__(self):
         return f"{self.get_room_type_display()} (Cap: {self.capacity}) - {self.caption or self.image.name}"
 
+=======
+>>>>>>> 87f0b6c (Bugged fixed)
 class RoomImage(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='rooms/gallery/')
+
+    def __str__(self):
+        return f"Image for {self.room.name}"
+
+class Itinerarie(models.Model):
+    ITINERARIES_TYPE = [
+            ('OUTDOOR & ADVENTURE PACKS', 'Adventure'),
+            ('WELLNESS & HYDRO-SPA PACKS', 'Wellness'),
+            ('DINING & CULINARY ADD-ONS', 'Dining'),
+            ('ENTERTAINMENT & LEISURE PASSES', 'Leisure')
+        ]
+    Itineraries_type = models.CharField(max_length=50, choices=ITINERARIES_TYPE, default='None')
+    itinerary_name = models.CharField(max_length=50)
+    price = models.IntegerField(default=0)
+    participant_count = models.IntegerField(default=1)
+    itinerary_description = models.TextField(max_length=5000)
 
     def __str__(self):
         return f"Image for {self.room.name}"

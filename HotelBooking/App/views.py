@@ -55,6 +55,7 @@ def landing_page(request):
         "room_groups": room_groups,
     })
 
+<<<<<<< HEAD
 def homepage(request):
     available_rooms = Room.objects.filter(is_available=True)
     room_type_labels = dict(Room.ROOM_TYPES)
@@ -105,6 +106,8 @@ def homepage(request):
         "rooms": rooms,
     })
 
+=======
+>>>>>>> 87f0b6c (Bugged fixed)
 
 def room_detail(request, room_type, capacity):
     room_type_labels = dict(Room.ROOM_TYPES)
@@ -192,7 +195,7 @@ def login_view(request):
     )
 # Log In required Templates
 @login_required
-def profile(request):
+def homepage(request):
     profile = UserProfile.objects.filter(user=request.user).first()
 
     bookings = (
@@ -226,7 +229,7 @@ def profile(request):
         "available_room_count": Room.objects.filter(is_available=True).count(),
         "room_type_summary": room_type_summary,
     }
-    return render(request, "page/profile.html", context)
+    return render(request, "page/home.html", context)
 
 def _safe_next_url(request, fallback_name="user_info"):
     """Return a same-site next URL or fall back to a named route."""
@@ -620,3 +623,40 @@ def search_rooms(request):
     }
     
     return render(request, "page/search_results.html", context)
+
+@login_required
+def profile(request):
+    profile = UserProfile.objects.filter(user=request.user).first()
+
+    bookings = (
+        Booking.objects
+        .filter(user=request.user)
+        .select_related("venue")
+        .order_by("-created_at")
+    )
+
+    type_counts = (
+        Room.objects
+        .filter(is_available=True)
+        .values("room_type")
+        .annotate(count=Count("id"))
+        .order_by("room_type")
+    )
+    type_labels = dict(Room.ROOM_TYPES)
+
+    room_type_summary = [
+        {
+            "label": type_labels.get(row["room_type"], row["room_type"]),
+            "count": row["count"],
+        }
+        for row in type_counts
+    ]
+
+    context = {
+        "profile": profile,
+        "recent_bookings": bookings[:5],
+        "booking_count": bookings.count(),
+        "available_room_count": Room.objects.filter(is_available=True).count(),
+        "room_type_summary": room_type_summary,
+    }
+    return render(request, "page/profile.html", context)
