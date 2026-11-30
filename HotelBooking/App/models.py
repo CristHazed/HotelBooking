@@ -35,7 +35,14 @@ class Room(models.Model):
     is_available = models.BooleanField(default=True)                                            # Room availability
     price_per_night = models.IntegerField(default=0)                                            # Room Price
     room_description = models.TextField(max_length=5000, default='Failed to load description')  # Room Description
-    image = models.ImageField(upload_to='rooms/', null=True, blank=True)                        # Room Images
+    image = models.ImageField(upload_to='rooms/', null=True, blank=True)                   # Room Images
+
+    @property
+    def gallery_images(self):
+        return RoomVariantImage.objects.filter(
+            room_type=self.room_type,
+            capacity=self.capacity,
+        )
 
     # Books the rooms
     def book(self):
@@ -116,10 +123,21 @@ class VIPRoom(Room):
             total_rate += extra_guests * self.extra_guest_fee
         return total_rate
 
+class RoomVariantImage(models.Model):
+    room_type = models.CharField(max_length=50, choices=Room.ROOM_TYPES)
+    capacity = models.IntegerField()
+    image = models.ImageField(upload_to='rooms/variants/')
+    caption = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ['room_type', 'capacity', 'id']
+
+    def __str__(self):
+        return f"{self.get_room_type_display()} (Cap: {self.capacity}) - {self.caption or self.image.name}"
+
 class RoomImage(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='rooms/gallery/')
-    caption = models.CharField(max_length=200, blank=True)
 
     def __str__(self):
         return f"Image for {self.room.name}"
@@ -145,30 +163,25 @@ class Itinerarie(models.Model):
     inclusions = models.TextField(null=True, blank=True)
     price_note = models.CharField(max_length=20, choices=PACKAGE, default='per day')
     participants = models.IntegerField(default=0)
+    itinerary_total = models.IntegerField(default=0)
 
+    def calc_itinerary_cost(self):
+        if self.price_note == 'Person':
+            if self.participants < 0:
+                raise InvalidParticipantsCount
+            else: 
+                self.itinerary_total = self.price * self.participants
+        elif self.price_note == 'Group':
+            if self.participants > 0 and self.participants < 6:
+                self.itinerary_total = self.price
+            elif self.participants > 6:
+                self.itinerary_total = self.price * (self.participants / 6)
+            else:
+                raise InvalidParticipantsCount
+            return f"{self.itinerary_total}"
+        
     def __str__(self):
             return self.pack_name
-
-class PerPerson(Itinerarie):
-    class Meta:
-        proxy = True
-
-    def calc_itinerary_cost(self):
-        total_itinerary_cost = self.price * self.participants
-        return total_itinerary_cost
-
-class PerGroup(Itinerarie):
-    class Meta:
-        proxy = True
-
-    def calc_itinerary_cost(self):
-        if self.participants < 0:
-            raise InvalidParticipantsCount('Number of participants should be greater than 0')
-        elif self.participants > 0 and self.participants < 6:
-            total_itinerary_cost = self.price
-        elif self.participants <= 7:
-            total_itinerary_cost = self.price * (self.participants / 6)
-        return total_itinerary_cost
     
 
 # Booking Structure / Booking Handler
@@ -181,6 +194,7 @@ class Booking(models.Model):
     status = models.CharField(max_length=50, default='Confirmed')                   # Status of the booking
     created_at = models.DateTimeField(auto_now_add=True)                            # Uploads when the booking was created
     itineraries = models.ManyToManyField(Itinerarie,blank=True)
+    total_cost = models.IntegerField(default=0)
 
     # Custom save function to save ref number or reservation number
     def save(self, *args, **kwargs):
@@ -212,10 +226,10 @@ class Booking(models.Model):
         )
         room_cost = self.venue.price_per_night * nights
         itinerary_cost = sum(
-            selection.itinerary.price * selection.participant_count
+            self.itinerary_total
             for selection in self.itinerary_selections.all()
         )
-        return room_cost + itinerary_cost
+        self.total_cost = room_cost + itinerary_cost
 
     @property
     def current_status(self):

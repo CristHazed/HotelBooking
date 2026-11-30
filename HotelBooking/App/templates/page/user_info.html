@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUSHIUX HOTEL — Guest Information & Canopy Checkout</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              950: '#08120d',
+              900: '#0c1812',
+              850: '#102018',
+              800: '#12241b',
+              750: '#152b20',
+              700: '#172e22',
+              600: '#214030',
+              500: '#355e49',
+            },
+            gold: {
+              300: '#ebd093',
+              400: '#e2be73',
+              500: '#d4a853',
+              600: '#b38838',
+            },
+            sage: {
+              100: '#eef3f0',
+              200: '#d2ded7',
+              300: '#a9bbb1',
+              400: '#7f9489',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            luxury: '0 24px 60px -15px rgba(0, 0, 0, 0.55)',
+            goldGlow: '0 10px 28px -6px rgba(212, 168, 83, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle styling & smooth transitions for forest luxury aesthetic */
+    body {
+      background-color: #0c1812;
+      color: #eef3f0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Ambient forest mist gradient overlay */
+    .canopy-backdrop {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(53, 94, 73, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #0c1812 0%, #09130e 100%);
+    }
+
+    /* Custom select arrow */
+    select.luxury-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23d4a853' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1rem;
+    }
+
+    /* Drawer and modal transitions */
+    .fade-enter {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="canopy-backdrop min-h-screen flex flex-col selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Top Flow Indicator Bar (PC / WEBSITE FLOW) -->
+  <div class="w-full bg-forest-950/95 border-b border-forest-600/40 text-xs tracking-wide backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-sage-400 font-medium shrink-0">
+        <span class="inline-block w-2 h-2 rounded-full bg-gold-500"></span>
+        <span>PC / WEBSITE FLOW</span>
+      </div>
+
+      <!-- Interactive Flow Steps -->
+      <nav aria-label="Booking Flow Steps" class="flex items-center gap-1.5 sm:gap-4 overflow-x-auto no-scrollbar py-1">
+        <button type="button" onclick="showToast('Viewing Step 01: LushiuX Canopy Home')" class="px-2.5 py-1 rounded-full text-sage-400 hover:text-sage-100 hover:bg-forest-800 transition whitespace-nowrap">
+          01 Home
+        </button>
+        <span class="text-forest-600">/</span>
+        <button type="button" onclick="switchView('browse')" id="step-browse-btn" class="px-2.5 py-1 rounded-full text-sage-300 hover:text-gold-300 hover:bg-forest-800 transition whitespace-nowrap">
+          02 Browse
+        </button>
+        <span class="text-forest-600">/</span>
+        <button type="button" onclick="showToast('Deluxe Canopy Room (1 Bed · 1 Guest) — 1,180 sq ft with private forest terrace')" class="px-2.5 py-1 rounded-full text-sage-400 hover:text-sage-100 hover:bg-forest-800 transition whitespace-nowrap">
+          03 Detail
+        </button>
+        <span class="text-forest-600">/</span>
+        <button type="button" onclick="switchView('checkout')" id="step-checkout-btn" class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40 font-semibold transition whitespace-nowrap">
+          04 Checkout
+        </button>
+      </nav>
+
+      <!-- Quick View Toggle Pill on Desktop -->
+      <div class="hidden md:flex items-center gap-2 shrink-0">
+        <span class="text-sage-400">View:</span>
+        <button type="button" onclick="switchView('checkout')" id="toggle-checkout" class="px-2.5 py-0.5 rounded-md bg-gold-500 text-forest-950 font-semibold transition">
+          Checkout
+        </button>
+        <button type="button" onclick="switchView('browse')" id="toggle-browse" class="px-2.5 py-0.5 rounded-md bg-forest-800 text-sage-300 hover:text-gold-300 border border-forest-600/50 transition">
+          Browse Rooms
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="w-full bg-forest-900/90 border-b border-forest-600/50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Mark -->
+      <a href="#top" onclick="switchView('checkout'); return false;" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400/25 to-forest-700 border border-gold-500/50 flex items-center justify-center shadow-inner group-hover:border-gold-400 transition">
+          <!-- Inline SVG Diamond Canopy Emblem -->
+          <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M12 2L20 12L12 22L4 12L12 2Z" />
+            <path d="M12 7V17M8.5 11.5L12 7L15.5 11.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-lg sm:text-xl font-semibold tracking-wider text-sage-100 leading-none">
+            LUSHIUX HOTEL
+          </div>
+          <div class="text-[10px] sm:text-[11px] tracking-[0.2em] text-gold-400 uppercase mt-1 font-medium">
+            A BOUTIQUE CANOPY STAY
+          </div>
+        </div>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-8 text-sm font-medium text-sage-300">
+        <a href="#home" onclick="showToast('LushiuX Sanctuary — Nestled deep in old-growth emerald timberland.'); return false;" class="hover:text-gold-300 transition py-1">
+          Home
+        </a>
+        <a href="#rooms" onclick="switchView('browse'); return false;" class="hover:text-gold-300 transition py-1">
+          Rooms
+        </a>
+        <a href="#experiences" onclick="showToast('Curated Experiences: Dawn Canopy Walk, Cedar Sauna & Stargazing Deck.'); return false;" class="hover:text-gold-300 transition py-1">
+          Experiences
+        </a>
+        <a href="#hotel" onclick="showToast('Our Hotel: Sustainable modern luxury designed for solitary stillness.'); return false;" class="hover:text-gold-300 transition py-1">
+          Our hotel
+        </a>
+      </nav>
+
+      <!-- Right Action: My Booking Button -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="toggleBookingDrawer(true)"
+          class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-sm shadow-goldGlow transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>My booking</span>
+          <span id="header-nights-badge" class="px-2 py-0.5 rounded-md bg-forest-950/15 text-forest-950 text-xs font-bold">
+            3N · 1G
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Non-blocking alternative to alert) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-forest-800 border border-gold-500/60 text-sage-100 px-4 py-3 rounded-2xl shadow-luxury flex items-start gap-3 fade-enter">
+    <span class="w-2.5 h-2.5 rounded-full bg-gold-400 mt-1.5 shrink-0"></span>
+    <p id="toast-message" class="text-xs sm:text-sm text-sage-200 leading-relaxed"></p>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- Mobile View Switcher -->
+    <div class="flex md:hidden items-center gap-2 mb-6 bg-forest-850 p-1 rounded-xl border border-forest-600/50">
+      <button type="button" onclick="switchView('checkout')" id="mobile-toggle-checkout" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-forest-950 transition">
+        04 Checkout (Guest Info)
+      </button>
+      <button type="button" onclick="switchView('browse')" id="mobile-toggle-browse" class="flex-1 py-2 rounded-lg text-xs font-semibold text-sage-300 hover:text-gold-300 transition">
+        02 Browse Rooms
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CHECKOUT / GUEST INFORMATION (Default layout from image_9e14f8) -->
+    <!-- ===================================================================== -->
+    <section id="checkout-view" class="fade-enter">
+      <!-- Breadcrumb -->
+      <div class="mb-4">
+        <button
+          type="button"
+          onclick="switchView('browse')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-gold-400 hover:text-gold-300 transition cursor-pointer"
+        >
+          <span>&larr;</span>
+          <span>Back to room details</span>
+        </button>
+      </div>
+
+      <!-- Page Heading -->
+      <div class="mb-8">
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold text-sage-100 tracking-tight">
+          Guest information
+        </h1>
+        <p class="text-sage-300 text-sm sm:text-base mt-1.5">
+          Confirm the details for your reservation.
+        </p>
+      </div>
+
+      <!-- Two-Column Desktop Layout (Stacks cleanly on mobile) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+        <!-- LEFT COLUMN: Guest Form (7 cols on lg) -->
+        <form id="guest-info-form" novalidate class="lg:col-span-7 bg-forest-850/90 border border-forest-600/55 rounded-2xl p-6 sm:p-8 shadow-luxury space-y-8">
+
+          <!-- 01 Contact details -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg sm:text-xl font-semibold text-sage-100 flex items-center gap-2.5">
+                <span class="text-xs font-bold tracking-widest uppercase px-2.5 py-1 rounded-lg bg-forest-750 text-gold-400 border border-gold-500/30">
+                  01
+                </span>
+                <span>Contact details</span>
+              </h2>
+              <span class="text-xs text-sage-400">Required for pass</span>
+            </div>
+
+            <div>
+                {% if request.user.is_authenticated %}
+              <label for="email" class="block text-sm font-medium text-sage-200 mb-2">
+                Email address <span class="text-gold-400">*</span>
+              </label>
+              <input
+                placeholder="{{ request.user.userprofile.email }}"
+                class="w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 placeholder-sage-400/70 outline-none transition"
+                readonly
+              />
+              <p id="email-error" class="hidden mt-1.5 text-xs text-amber-300">
+                Please enter a valid email address so we can send your canopy arrival pass.
+              </p>
+              
+            </div>
+          </div>
+
+          <div class="border-t border-forest-600/40"></div>
+
+          <!-- 02 Guest name -->
+          <div class="space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg sm:text-xl font-semibold text-sage-100 flex items-center gap-2.5">
+                <span class="text-xs font-bold tracking-widest uppercase px-2.5 py-1 rounded-lg bg-forest-750 text-gold-400 border border-gold-500/30">
+                  02
+                </span>
+                <span>Guest name</span>
+              </h2>
+              <span class="text-xs text-gold-400/90 font-medium">1 Guest Capacity</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="first-name" class="block text-sm font-medium text-sage-200 mb-2">
+                  Full name <span class="text-gold-400">*</span>
+                </label>
+                <input
+                  placeholder={{ request.user.userprofile.fullname }}
+                  class="w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 placeholder-sage-400/70 outline-none transition"
+                  readonly
+                />
+                <p id="first-name-error" class="hidden mt-1.5 text-xs text-amber-300">
+                  Full name is required.
+                </p>
+              </div>
+
+              <div>
+                <label for="last-name" class="block text-sm font-medium text-sage-200 mb-2">
+                  Username <span class="text-gold-400">*</span>
+                </label>
+                <input
+                  placeholder="{{ request.user.username }}"
+                  autocomplete="family-name"
+                  class="w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 placeholder-sage-400/70 outline-none transition"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <!-- Phone number -->
+            <div>
+              <label for="phone" class="block text-sm font-medium text-sage-200 mb-2">
+                Phone number
+              </label>
+              <input
+                placeholder="blah blah blah"
+                class="w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 placeholder-sage-400/70 outline-none transition"
+                readonly
+              />
+            </div>
+            {% endif %}
+
+            <!-- Country / region & Special requests -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="country" class="block text-sm font-medium text-sage-200 mb-2">
+                  Country / region
+                </label>
+                <select
+                  id="country"
+                  name="country"
+                  class="luxury-select w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 outline-none transition"
+                >
+                  <option value="United States" selected>United States</option>
+                  <option value="Canada">Canada</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Philippines">Philippines</option>
+                  <option value="Japan">Japan</option>
+                  <option value="Switzerland">Switzerland</option>
+                  <option value="Australia">Australia</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="special-requests" class="block text-sm font-medium text-sage-200 mb-2">
+                  Special requests
+                </label>
+                <input
+                  type="text"
+                  id="special-requests"
+                  name="specialRequests"
+                  placeholder="Optional notes for the hotel"
+                  class="w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 placeholder-sage-400/70 outline-none transition"
+                />
+              </div>
+            </div>
+
+            <!-- Additional Canopy Sanctuary Preference & Arrival Window -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <label for="arrival-window" class="block text-sm font-medium text-sage-200 mb-2">
+                  Estimated arrival window
+                </label>
+                <select
+                  id="arrival-window"
+                  name="arrivalWindow"
+                  class="luxury-select w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 outline-none transition"
+                >
+                  <option value="2:00 PM – 4:00 PM (Forest Tea Welcome)">2:00 PM – 4:00 PM (Forest Tea Welcome)</option>
+                  <option value="4:00 PM – 6:00 PM (Golden Hour Check-in)" selected>4:00 PM – 6:00 PM (Golden Hour Check-in)</option>
+                  <option value="6:00 PM – 8:30 PM (Lantern Escort)">6:00 PM – 8:30 PM (Lantern Escort)</option>
+                  <option value="After 8:30 PM (Self-Access Keyless Pass)">After 8:30 PM (Self-Access Keyless Pass)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="pillow-preference" class="block text-sm font-medium text-sage-200 mb-2">
+                  Canopy bedding &amp; scent note
+                </label>
+                <select
+                  id="pillow-preference"
+                  name="pillowPreference"
+                  class="luxury-select w-full rounded-xl bg-forest-950/80 border border-forest-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-500/25 px-4 py-3 text-sm sm:text-base text-sage-100 outline-none transition"
+                >
+                  <option value="Hinoki Cedar Mist · Medium-Firm Down" selected>Hinoki Cedar Mist · Medium-Firm Down</option>
+                  <option value="Wild Fern &amp; Bergamot · Plush Goose Down">Wild Fern &amp; Bergamot · Plush Goose Down</option>
+                  <option value="Unscented Sanctuary · Organic Buckwheat">Unscented Sanctuary · Organic Buckwheat</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Submit Button (Visible on smaller screens for convenience, synced with right card) -->
+          <div class="pt-2 lg:hidden">
+            <button
+              type="submit"
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-forest-950 font-semibold text-base shadow-goldGlow flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <span>Continue to itinerary</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- RIGHT COLUMN: "Your stay" Summary Card (5 cols on lg) -->
+        <aside aria-label="Your stay summary" class="lg:col-span-5 bg-forest-800/95 border border-gold-500/35 rounded-2xl p-6 sm:p-7 shadow-luxury lg:sticky lg:top-16">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="font-display text-2xl font-semibold text-sage-100">
+              Your stay
+            </h2>
+            <span class="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30 font-semibold">
+              1 Bed · 1 Guest
+            </span>
+          </div>
+
+          <!-- Room Thumbnail + Details Row -->
+          <div class="flex items-start gap-4 pb-6 border-b border-forest-600/50">
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-forest-950 border border-forest-600/60 shrink-0 group">
+              <img
+                src="https://placehold.co/320x320/12241b/e2be73?text=Canopy+Suite"
+                onerror="this.onerror=null;this.src='https://placehold.co/320x320/12241b/d4a853?text=LushiuX+Room';"
+                alt="Deluxe Canopy Room with 1 Bed and 1 Guest Capacity"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <span class="absolute bottom-1.5 left-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-forest-950/85 text-gold-300 border border-gold-500/30">
+                1 BED
+              </span>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 id="summary-room-title" class="font-semibold text-base sm:text-lg text-sage-100 leading-snug">
+                  Deluxe Canopy Room
+                </h3>
+                <span id="summary-subtotal-top" class="font-semibold text-base sm:text-lg text-gold-300 shrink-0">
+                  $1,260.00
+                </span>
+              </div>
+              <p class="text-xs text-gold-400 font-medium mt-0.5">
+                Expanded Forestry Sanctuary · 1 Bed · Capacity 1 Guest
+              </p>
+              <p id="summary-dates-line" class="text-xs sm:text-sm text-sage-300 mt-1.5">
+                12–15 Jun 2026 · <span id="summary-nights-count">3</span> nights · 1 guest
+              </p>
+
+              <!-- Interactive Nights Adjuster -->
+              <div class="flex items-center gap-2 mt-3">
+                <span class="text-[11px] text-sage-400">Adjust stay:</span>
+                <button
+                  type="button"
+                  onclick="changeNights(-1)"
+                  aria-label="Decrease nights"
+                  class="w-6 h-6 rounded-md bg-forest-900 hover:bg-forest-700 border border-forest-600 text-sage-200 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+                >
+                  &minus;
+                </button>
+                <span id="nights-pill" class="text-xs font-semibold text-sage-100 px-1.5">
+                  3 nights
+                </span>
+                <button
+                  type="button"
+                  onclick="changeNights(1)"
+                  aria-label="Increase nights"
+                  class="w-6 h-6 rounded-md bg-forest-900 hover:bg-forest-700 border border-forest-600 text-sage-200 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Included Forestry Amenities Snapshot -->
+          <div class="py-4 border-b border-forest-600/50">
+            <div class="text-xs uppercase tracking-wider text-sage-400 font-semibold mb-2.5">
+              Included Sanctuary Amenities
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs text-sage-200">
+              <div class="flex items-center gap-1.5 bg-forest-900/70 px-2.5 py-1.5 rounded-lg border border-forest-600/40">
+                <span class="text-gold-400">&#10003;</span>
+                <span>Private Fire Terrace</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-forest-900/70 px-2.5 py-1.5 rounded-lg border border-forest-600/40">
+                <span class="text-gold-400">&#10003;</span>
+                <span>Stone Hearth &amp; Library</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-forest-900/70 px-2.5 py-1.5 rounded-lg border border-forest-600/40">
+                <span class="text-gold-400">&#10003;</span>
+                <span>Canopy Telescope</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-forest-900/70 px-2.5 py-1.5 rounded-lg border border-forest-600/40">
+                <span class="text-gold-400">&#10003;</span>
+                <span>Artisanal Tea Bar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="py-5 space-y-3 border-b border-forest-600/50 text-sm">
+            <div class="flex items-center justify-between text-sage-300">
+              <span>Room subtotal (<span id="rate-label">$420/night</span>)</span>
+              <span id="subtotal-amount" class="font-medium text-sage-100">$1,260.00</span>
+            </div>
+            <div class="flex items-center justify-between text-sage-300">
+              <span>Taxes &amp; canopy conservation fees (14%)</span>
+              <span id="taxes-amount" class="font-medium text-sage-100">$176.40</span>
+            </div>
+          </div>
+
+          <!-- Estimated Total -->
+          <div class="pt-5 mb-6">
+            <div class="flex items-baseline justify-between">
+              <span class="text-base font-semibold text-sage-100">Estimated total</span>
+              <span id="total-amount" class="font-display text-2xl sm:text-3xl font-bold text-gold-300">
+                $1,436.40
+              </span>
+            </div>
+            <p class="text-xs text-sage-400 mt-1">
+              USD &middot; Final total at payment.
+            </p>
+          </div>
+
+          <!-- Primary CTA Button -->
+          <button
+            type="button"
+            onclick="handleCheckoutSubmit()"
+            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-forest-950 font-semibold text-base shadow-goldGlow flex items-center justify-center gap-2 transition transform active:scale-[0.99] cursor-pointer"
+          >
+            <span>Continue to itinerary</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <!-- Reassuring Note -->
+          <p class="text-center text-xs text-sage-400 mt-3.5 flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gold-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Your room is held while you complete booking.</span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: BROWSE ROOMS (Forest luxury card grid inspired by image_9e1500) -->
+    <!-- ===================================================================== -->
+    <section id="browse-view" class="hidden fade-enter">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-gold-400 mb-1">Home / Available rooms</p>
+          <h2 class="font-display text-3xl sm:text-4xl text-sage-100">
+            Available <span class="italic text-gold-400">sanctuaries</span>
+          </h2>
+          <p class="text-sm text-sage-300 mt-1">
+            Stay &middot; 12–15 Jun 2026 &middot; 1 guest &middot; 1 bed sanctuary options
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="switchView('checkout')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-500/40 text-gold-300 text-sm font-medium transition cursor-pointer"
+        >
+          Return to Guest Checkout &rarr;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Featured 1 Bed / 1 Guest Deluxe Canopy Room -->
+        <div class="bg-forest-850 border border-gold-500/50 rounded-2xl overflow-hidden shadow-luxury flex flex-col">
+          <div class="h-48 bg-forest-950 relative overflow-hidden">
+            <img
+              src="https://placehold.co/600x400/12241b/e2be73?text=Deluxe+Canopy+Room+(1+Bed+%C2%B7+1+Guest)"
+              alt="Deluxe Canopy Room"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-gold-500 text-forest-950 text-[11px] font-bold uppercase">
+              Selected · 1 Bed
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gold-400 font-semibold">4 Available</div>
+              <h3 class="font-display text-xl text-sage-100 mt-1">Deluxe Canopy Room</h3>
+              <p class="text-xs text-sage-300 mt-2 leading-relaxed">
+                Expanded timber-beam suite with stone fireplace, velvet lounge, reading alcove, and private fire terrace.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-forest-600/40 flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-sage-400">Capacity <strong class="text-sage-100">1 Guest</strong></span>
+              <button
+                type="button"
+                onclick="selectRoom('Deluxe Canopy Room', 420); switchView('checkout');"
+                class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition cursor-pointer"
+              >
+                Select &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solitary Ridge Suite (1 Bed / 1 Guest) -->
+        <div class="bg-forest-850 border border-forest-600/50 rounded-2xl overflow-hidden shadow-luxury flex flex-col">
+          <div class="h-48 bg-forest-950 relative overflow-hidden">
+            <img
+              src="https://placehold.co/600x400/0f1f17/a9bbb1?text=Solitary+Ridge+Suite+(1+Bed+%C2%B7+1+Guest)"
+              alt="Solitary Ridge Suite"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gold-400 font-semibold">2 Available</div>
+              <h3 class="font-display text-xl text-sage-100 mt-1">Solitary Ridge Suite</h3>
+              <p class="text-xs text-sage-300 mt-2 leading-relaxed">
+                High-elevation glass pavilion with panoramic mist views, soaking tub, and dedicated meditation mat.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-forest-600/40 flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-sage-400">Capacity <strong class="text-sage-100">1 Guest</strong></span>
+              <button
+                type="button"
+                onclick="selectRoom('Solitary Ridge Suite', 495); switchView('checkout');"
+                class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition cursor-pointer"
+              >
+                Select &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Moss & Cedar Sanctuary (1 Bed / 1 Guest) -->
+        <div class="bg-forest-850 border border-forest-600/50 rounded-2xl overflow-hidden shadow-luxury flex flex-col">
+          <div class="h-48 bg-forest-950 relative overflow-hidden">
+            <img
+              src="https://placehold.co/600x400/13261d/d4a853?text=Moss+%26+Cedar+Sanctuary+(1+Bed)"
+              alt="Moss and Cedar Sanctuary"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gold-400 font-semibold">3 Available</div>
+              <h3 class="font-display text-xl text-sage-100 mt-1">Moss &amp; Cedar Sanctuary</h3>
+              <p class="text-xs text-sage-300 mt-2 leading-relaxed">
+                Warm walnut paneling, backlit living moss wall, single plush king-single bed, and forest-edge deck.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-forest-600/40 flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-sage-400">Capacity <strong class="text-sage-100">1 Guest</strong></span>
+              <button
+                type="button"
+                onclick="selectRoom('Moss & Cedar Sanctuary', 385); switchView('checkout');"
+                class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition cursor-pointer"
+              >
+                Select &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over "My Booking" Drawer -->
+  <div id="booking-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div onclick="toggleBookingDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-forest-900 border-l border-gold-500/35 shadow-luxury p-6 flex flex-col justify-between z-10 fade-enter">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-forest-600/50">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-gold-400">LushiuX Reservation</p>
+            <h2 id="drawer-title" class="font-display text-2xl text-sage-100">My booking</h2>
+          </div>
+          <button
+            type="button"
+            onclick="toggleBookingDrawer(false)"
+            aria-label="Close booking drawer"
+            class="w-9 h-9 rounded-xl bg-forest-800 hover:bg-forest-700 text-sage-200 flex items-center justify-center transition cursor-pointer"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="mt-6 space-y-4 text-sm">
+          <div class="p-4 rounded-xl bg-forest-850 border border-forest-600/50 space-y-2">
+            <div class="flex justify-between">
+              <span class="text-sage-400">Suite</span>
+              <span id="drawer-room-name" class="font-semibold text-sage-100">Deluxe Canopy Room</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-sage-400">Configuration</span>
+              <span class="text-gold-300 font-medium">1 Bed &middot; 1 Guest Capacity</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-sage-400">Duration</span>
+              <span id="drawer-nights" class="text-sage-100">3 nights (12–15 Jun 2026)</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-forest-600/40">
+              <span class="text-sage-300 font-medium">Estimated Total</span>
+              <span id="drawer-total" class="font-bold text-gold-300 text-base">$1,436.40</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-sage-400 leading-relaxed">
+            Complimentary morning forest tea service, private fire terrace access, and flexible hold status while completing guest details.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="toggleBookingDrawer(false)"
+        class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-sm transition cursor-pointer"
+      >
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal after "Continue to itinerary ->" -->
+  <div id="confirmation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div onclick="closeConfirmationModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative max-w-lg w-full bg-forest-850 border border-gold-500/50 rounded-2xl p-6 sm:p-8 shadow-luxury z-10 fade-enter">
+      <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-400 flex items-center justify-center text-xl mb-4">
+        &#10003;
+      </div>
+      <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Step 04 Confirmed &middot; Proceeding to Itinerary</p>
+      <h2 id="modal-title" class="font-display text-2xl sm:text-3xl text-sage-100 mt-1">
+        Guest details recorded
+      </h2>
+      <p class="text-sm text-sage-300 mt-2">
+        Your <strong id="modal-room-name" class="text-sage-100">Deluxe Canopy Room</strong> (1 Bed &middot; 1 Guest) hold is active. Here is your reservation summary:
+      </p>
+
+      <div id="modal-summary-box" class="mt-5 p-4 rounded-xl bg-forest-950/90 border border-forest-600/60 text-xs sm:text-sm space-y-2 text-sage-200">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-end">
+        <button
+          type="button"
+          onclick="closeConfirmationModal()"
+          class="px-4 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 border border-forest-600 text-sage-200 text-sm font-medium transition cursor-pointer"
+        >
+          Edit details
+        </button>
+        <button
+          type="button"
+          onclick="closeConfirmationModal(); showToast('Itinerary builder opened for your canopy stay.');"
+          class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-950 text-sm font-semibold shadow-goldGlow transition cursor-pointer"
+        >
+          View Canopy Itinerary
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-forest-600/40 bg-forest-950/80 py-6 mt-12 text-xs text-sage-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>
+        <span class="font-display text-sage-200 font-semibold tracking-wider">LUSHIUX HOTEL</span> &mdash; A Boutique Canopy Stay
+      </div>
+      <div>
+        Deluxe 1-Bed · 1-Guest Sanctuary &middot; All rates in USD
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Application state for the reservation summary
+    const reservationState = {
+      roomName: 'Deluxe Canopy Room',
+      nightlyRate: 420,
+      nights: 3,
+      guests: 1,
+      beds: 1,
+      taxRate: 0.14
+    };
+
+    /**
+     * Format a number as USD currency string.
+     */
+    function formatUSD(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    /**
+     * Recalculate subtotal, taxes & fees, and estimated total, then update UI.
+     */
+    function updatePricingUI() {
+      const subtotal = reservationState.nightlyRate * reservationState.nights;
+      const taxes = subtotal * reservationState.taxRate;
+      const total = subtotal + taxes;
+
+      document.getElementById('summary-room-title').textContent = reservationState.roomName;
+      document.getElementById('rate-label').textContent = `$${reservationState.nightlyRate}/night`;
+      document.getElementById('summary-nights-count').textContent = reservationState.nights;
+      document.getElementById('nights-pill').textContent = `${reservationState.nights} ${reservationState.nights === 1 ? 'night' : 'nights'}`;
+      document.getElementById('summary-dates-line').innerHTML =
+        `12–15 Jun 2026 &middot; <span id="summary-nights-count">${reservationState.nights}</span> ${reservationState.nights === 1 ? 'night' : 'nights'} &middot; ${reservationState.guests} guest`;
+
+      document.getElementById('summary-subtotal-top').textContent = formatUSD(subtotal);
+      document.getElementById('subtotal-amount').textContent = formatUSD(subtotal);
+      document.getElementById('taxes-amount').textContent = formatUSD(taxes);
+      document.getElementById('total-amount').textContent = formatUSD(total);
+
+      // Sync header badge & drawer
+      document.getElementById('header-nights-badge').textContent = `${reservationState.nights}N · ${reservationState.guests}G`;
+      document.getElementById('drawer-room-name').textContent = reservationState.roomName;
+      document.getElementById('drawer-nights').textContent = `${reservationState.nights} ${reservationState.nights === 1 ? 'night' : 'nights'} (12–15 Jun 2026)`;
+      document.getElementById('drawer-total').textContent = formatUSD(total);
+    }
+
+    /**
+     * Adjust number of nights between 1 and 14.
+     */
+    function changeNights(delta) {
+      const next = reservationState.nights + delta;
+      if (next < 1) {
+        showToast('Minimum stay is 1 night for a solo canopy reservation.');
+        return;
+      }
+      if (next > 14) {
+        showToast('Maximum instant checkout stay is 14 nights.');
+        return;
+      }
+      reservationState.nights = next;
+      updatePricingUI();
+    }
+
+    /**
+     * Select a room option from the Browse view.
+     */
+    function selectRoom(name, rate) {
+      reservationState.roomName = name;
+      reservationState.nightlyRate = rate;
+      updatePricingUI();
+      showToast(`Selected ${name} ($${rate}/night · 1 Bed · 1 Guest).`);
+    }
+
+    /**
+     * Switch between Checkout ('checkout') and Browse Rooms ('browse') views.
+     */
+    function switchView(view) {
+      const checkoutEl = document.getElementById('checkout-view');
+      const browseEl = document.getElementById('browse-view');
+
+      const stepCheckoutBtn = document.getElementById('step-checkout-btn');
+      const stepBrowseBtn = document.getElementById('step-browse-btn');
+      const toggleCheckout = document.getElementById('toggle-checkout');
+      const toggleBrowse = document.getElementById('toggle-browse');
+      const mobileCheckout = document.getElementById('mobile-toggle-checkout');
+      const mobileBrowse = document.getElementById('mobile-toggle-browse');
+
+      if (view === 'browse') {
+        checkoutEl.classList.add('hidden');
+        browseEl.classList.remove('hidden');
+
+        stepBrowseBtn.className = 'px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40 font-semibold transition whitespace-nowrap';
+        stepCheckoutBtn.className = 'px-2.5 py-1 rounded-full text-sage-300 hover:text-gold-300 hover:bg-forest-800 transition whitespace-nowrap';
+
+        if (toggleBrowse && toggleCheckout) {
+          toggleBrowse.className = 'px-2.5 py-0.5 rounded-md bg-gold-500 text-forest-950 font-semibold transition';
+          toggleCheckout.className = 'px-2.5 py-0.5 rounded-md bg-forest-800 text-sage-300 hover:text-gold-300 border border-forest-600/50 transition';
+        }
+        if (mobileBrowse && mobileCheckout) {
+          mobileBrowse.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-forest-950 transition';
+          mobileCheckout.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-sage-300 hover:text-gold-300 transition';
+        }
+      } else {
+        browseEl.classList.add('hidden');
+        checkoutEl.classList.remove('hidden');
+
+        stepCheckoutBtn.className = 'px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40 font-semibold transition whitespace-nowrap';
+        stepBrowseBtn.className = 'px-2.5 py-1 rounded-full text-sage-300 hover:text-gold-300 hover:bg-forest-800 transition whitespace-nowrap';
+
+        if (toggleBrowse && toggleCheckout) {
+          toggleCheckout.className = 'px-2.5 py-0.5 rounded-md bg-gold-500 text-forest-950 font-semibold transition';
+          toggleBrowse.className = 'px-2.5 py-0.5 rounded-md bg-forest-800 text-sage-300 hover:text-gold-300 border border-forest-600/50 transition';
+        }
+        if (mobileBrowse && mobileCheckout) {
+          mobileCheckout.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-forest-950 transition';
+          mobileBrowse.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-sage-300 hover:text-gold-300 transition';
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Validate form fields and open the confirmation summary modal.
+     */
+    function handleCheckoutSubmit(event) {
+      if (event) event.preventDefault();
+
+      const emailInput = document.getElementById('email');
+      const firstNameInput = document.getElementById('first-name');
+      const lastNameInput = document.getElementById('last-name');
+      const phoneInput = document.getElementById('phone');
+      const countryInput = document.getElementById('country');
+      const requestsInput = document.getElementById('special-requests');
+      const arrivalInput = document.getElementById('arrival-window');
+      const pillowInput = document.getElementById('pillow-preference');
+
+      const emailError = document.getElementById('email-error');
+      const firstError = document.getElementById('first-name-error');
+      const lastError = document.getElementById('last-name-error');
+
+      let isValid = true;
+
+      const emailVal = emailInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailVal || !emailPattern.test(emailVal)) {
+        emailError.classList.remove('hidden');
+        emailInput.classList.add('border-amber-400');
+        isValid = false;
+      } else {
+        emailError.classList.add('hidden');
+        emailInput.classList.remove('border-amber-400');
+      }
+
+      if (!firstNameInput.value.trim()) {
+        firstError.classList.remove('hidden');
+        firstNameInput.classList.add('border-amber-400');
+        isValid = false;
+      } else {
+        firstError.classList.add('hidden');
+        firstNameInput.classList.remove('border-amber-400');
+      }
+
+      if (!lastNameInput.value.trim()) {
+        lastError.classList.remove('hidden');
+        lastNameInput.classList.add('border-amber-400');
+        isValid = false;
+      } else {
+        lastError.classList.add('hidden');
+        lastNameInput.classList.remove('border-amber-400');
+      }
+
+      if (!isValid) {
+        showToast('Please complete the required contact and guest name fields.');
+        return;
+      }
+
+      const subtotal = reservationState.nightlyRate * reservationState.nights;
+      const total = subtotal + subtotal * reservationState.taxRate;
+
+      document.getElementById('modal-room-name').textContent = reservationState.roomName;
+      document.getElementById('modal-summary-box').innerHTML = `
+        <div class="flex justify-between"><span class="text-sage-400">Guest:</span><span class="font-semibold text-sage-100">${escapeHtml(firstNameInput.value.trim())} ${escapeHtml(lastNameInput.value.trim())} (1 Guest)</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Email:</span><span class="text-sage-100">${escapeHtml(emailVal)}</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Phone:</span><span class="text-sage-100">${escapeHtml(phoneInput.value.trim() || 'Not provided')}</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Region:</span><span class="text-sage-100">${escapeHtml(countryInput.value)}</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Arrival:</span><span class="text-sage-100">${escapeHtml(arrivalInput.value)}</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Bedding &amp; Scent:</span><span class="text-sage-100">${escapeHtml(pillowInput.value)}</span></div>
+        <div class="flex justify-between"><span class="text-sage-400">Special Requests:</span><span class="text-sage-100">${escapeHtml(requestsInput.value.trim() || 'None')}</span></div>
+        <div class="flex justify-between pt-2 border-t border-forest-700"><span class="text-gold-300 font-semibold">Estimated Total (${reservationState.nights}N):</span><span class="text-gold-300 font-bold">${formatUSD(total)}</span></div>
+      `;
+
+      const modal = document.getElementById('confirmation-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmationModal() {
+      const modal = document.getElementById('confirmation-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleBookingDrawer(open) {
+      const drawer = document.getElementById('booking-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Simple HTML escape helper for displaying user-entered text safely.
+     */
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    // Bind form submit event & initialize pricing on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('guest-info-form');
+      form.addEventListener('submit', handleCheckoutSubmit);
+      updatePricingUI();
+    });
+  </script>
+</body>
+</html>

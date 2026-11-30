@@ -9,8 +9,9 @@ from .forms import BookingForm
 from django.db import IntegrityError
 
 from django.contrib.admin.views.decorators import staff_member_required
-from .models import UserProfile, Room, Booking
+from .models import UserProfile, Room, Booking, RoomVariantImage
 from django.db.models import Count
+from collections import defaultdict
 
 # Create your views here.
 
@@ -61,12 +62,17 @@ def homepage(request):
         .order_by("room_type", "capacity")
     )
 
+    variant_images_by_key = defaultdict(list)
+    for variant_img in RoomVariantImage.objects.order_by("room_type", "capacity", "id"):
+        variant_images_by_key[(variant_img.room_type, variant_img.capacity)].append(variant_img)
+
     rooms = [
         {
             "room_type": item["room_type"],
             "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
             "capacity": item["capacity"],
             "available_count": item["available_count"],
+            "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
         }
         for item in grouped_rooms_qs
     ]
@@ -83,6 +89,44 @@ def homepage(request):
         "rooms": rooms,
     })
 
+
+def room_detail(request, room_type, capacity):
+    room_type_labels = dict(Room.ROOM_TYPES)
+    if room_type not in room_type_labels:
+        return render(request, "page/room_detail.html", {"not_found": True}, status=404)
+
+    matching_rooms = Room.objects.filter(
+        room_type=room_type,
+        capacity=capacity,
+        is_available=True,
+    ).order_by("room_number", "id")
+
+    sample_room = matching_rooms.first()
+    if not sample_room:
+        sample_room = get_object_or_404(
+            Room.objects.filter(room_type=room_type, capacity=capacity).order_by("room_number", "id")
+        )
+
+    gallery_images = list(
+        RoomVariantImage.objects.filter(
+            room_type=room_type,
+            capacity=capacity,
+        ).order_by("id")
+    )
+
+    context = {
+        "room_type": room_type,
+        "class_label": room_type_labels[room_type],
+        "capacity": capacity,
+        "available_count": matching_rooms.count(),
+        "sample_room": sample_room,
+        "gallery_images": gallery_images,
+        "first_image": gallery_images[0] if gallery_images else None,
+    }
+    return render(request, "page/room_detail.html", context)
+
+def booking_user_info(request):
+    return render(request, 'page/user_info.html')
 
 # Sign Up Template
 def signup_view(request):
@@ -167,7 +211,6 @@ def create_booking_view(request):
         if form.is_valid():
             booking = form.save(commit=False)
             venue = booking.venue
-            
 
             if venue.book():
                 booking.user = request.user

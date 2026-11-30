@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ class_label }} (Capacity {{ capacity }}) | Lushiux Hotel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f5f7;
+      --text: #14171f;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #5b46e8;
+      --accent-hover: #4934d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.08em; text-decoration: none; color: var(--text); }
+    nav { display: flex; gap: 24px; font-size: 0.92rem; }
+    nav a { text-decoration: none; color: var(--muted); }
+    nav a.active { color: var(--text); font-weight: 600; }
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .breadcrumb {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 20px 0 12px;
+    }
+    .breadcrumb a { color: inherit; text-decoration: none; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 44px;
+      padding-bottom: 64px;
+      align-items: start;
+    }
+    .main-photo-box {
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .main-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumbs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb-btn {
+      background: var(--surface);
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      min-width: 76px;
+      text-align: center;
+    }
+    .thumb-btn.active {
+      border-color: var(--accent);
+      background: #efedff;
+    }
+    .thumb-btn img {
+      width: 68px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto 4px;
+    }
+    .thumb-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .room-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .nightly-rate {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .room-copy {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+    .meta-row {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .guest-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+    .guest-stepper button {
+      background: none;
+      border: none;
+      padding: 8px 14px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .guest-stepper span {
+      padding: 0 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 13px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .estimate-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 24px;
+    }
+    details {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    details:last-of-type { border-bottom: 1px solid var(--border); }
+    summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    details p {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    @media (max-width: 860px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="{% url 'homepage' %}" class="brand">LUSHIUX HOTEL</a>
+      <nav>
+        <a href="{% url 'homepage' %}">Home</a>
+        <a href="{% url 'homepage' %}" class="active">Rooms</a>
+        <a href="#">Experiences</a>
+        <a href="#">Our hotel</a>
+      </nav>
+      <a href="#" class="btn-ghost">My booking</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'homepage' %}">Home</a> /
+      <a href="{% url 'homepage' %}">Available rooms</a> /
+      <span>{{ class_label }} (Capacity {{ capacity }})</span>
+    </div>
+
+    {% if not_found %}
+      <p>Room category not found.</p>
+    {% else %}
+      <div class="detail-grid">
+        <!-- Left: Full Gallery Set + Thumbnail Switcher -->
+        <div>
+          <div class="main-photo-box">
+            {% if first_image %}
+              <img
+                id="mainGalleryImage"
+                src="{{ first_image.image.url }}"
+                alt="{{ first_image.caption|default:class_label }}"
+              />
+            {% else %}
+              <p>No gallery images uploaded for {{ class_label }} (Capacity {{ capacity }}).</p>
+            {% endif %}
+          </div>
+
+          {% if gallery_images %}
+            <div class="thumbs-row" id="galleryThumbs">
+              {% for img in gallery_images %}
+                <button
+                  type="button"
+                  class="thumb-btn {% if forloop.first %}active{% endif %}"
+                  data-src="{{ img.image.url }}"
+                  data-alt="{{ img.caption|default:class_label }}"
+                >
+                  <img src="{{ img.image.url }}" alt="{{ img.caption|default:class_label }}" />
+                  <span class="thumb-label">VIEW 0{{ forloop.counter }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Right: Room Details & Booking Action -->
+        <div>
+          <div class="eyebrow">{{ class_label }} Collection</div>
+          <h1 class="room-heading">{{ class_label }} — {{ capacity }} {% if capacity == 1 %}Guest{% else %}Guests{% endif %}</h1>
+          <div class="nightly-rate">${{ sample_room.price_per_night }} / night</div>
+          <p class="room-copy">{{ sample_room.room_description }}</p>
+
+          <div class="meta-row">
+            <strong>{{ available_count }}</strong> available
+            · Max capacity: <strong>{{ capacity }}</strong>
+            · Sample unit: <strong>#{{ sample_room.room_number }}</strong>
+          </div>
+
+          <div class="guest-stepper" aria-label="Guest count selector">
+            <button type="button" id="decGuests" aria-label="Decrease guests">−</button>
+            <span id="guestCountLabel" data-max="{{ capacity }}">{{ capacity }} guests</span>
+            <button type="button" id="incGuests" aria-label="Increase guests">+</button>
+          </div>
+
+          <a
+            href="{% url 'user_info' %}?room_id={{ sample_room.id }}"
+            class="btn-primary"
+          >
+            Continue to booking →
+          </a>
+          <p class="estimate-note" id="stayEstimate" data-rate="{{ sample_room.price_per_night }}">
+            3 nights · ${{ sample_room.price_per_night }} per night
+          </p>
+
+          <details open>
+            <summary>Room details <span>+</span></summary>
+            <p>
+              Shared gallery variant for <strong>{{ class_label }}</strong> rooms with a capacity of
+              <strong>{{ capacity }}</strong>. All rooms in this tier share the same layout and amenities.
+            </p>
+          </details>
+          <details>
+            <summary>Cancellation & policies <span>+</span></summary>
+            <p>Standard check-in is at 2:00 PM and check-out is at 11:00 AM.</p>
+          </details>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    const mainImg = document.getElementById("mainGalleryImage");
+    const thumbBtns = document.querySelectorAll(".thumb-btn");
+    thumbBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!mainImg) return;
+        mainImg.src = btn.dataset.src;
+        mainImg.alt = btn.dataset.alt;
+        thumbBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    const guestLabel = document.getElementById("guestCountLabel");
+    const decBtn = document.getElementById("decGuests");
+    const incBtn = document.getElementById("incGuests");
+    const estimateEl = document.getElementById("stayEstimate");
+
+    if (guestLabel && decBtn && incBtn && estimateEl) {
+      const maxGuests = parseInt(guestLabel.dataset.max, 10) || 1;
+      const rate = parseInt(estimateEl.dataset.rate, 10) || 0;
+      let guests = Math.min(2, maxGuests);
+
+      function renderGuestState() {
+        guestLabel.textContent = `${guests} ${guests === 1 ? "guest" : "guests"}`;
+        estimateEl.textContent = `3 nights · $${rate * 3} room total · ${guests} ${guests === 1 ? "guest" : "guests"}`;
+      }
+
+      decBtn.addEventListener("click", () => {
+        if (guests > 1) {
+          guests -= 1;
+          renderGuestState();
+        }
+      });
+
+      incBtn.addEventListener("click", () => {
+        if (guests < maxGuests) {
+          guests += 1;
+          renderGuestState();
+        }
+      });
+
+      renderGuestState();
+    }
+  </script>
+</body>
+</html>

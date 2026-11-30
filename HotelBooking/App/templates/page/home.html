@@ -166,13 +166,14 @@
                 {% for room in rooms %}
                 <article class="room-card" data-room-type="{{ room.room_type }}">
                 <div class="room-media">
-                    <img
-                    src="https://placehold.co/600x400/182620/e4c648?text=Lushiux+Room"
-                    alt="{{ room.class_label }}"
-                    class="room-img"
-                    loading="lazy"
-                    >
-                </div>
+                  {% with first_img=room.gallery_images.0 %}
+                    {% if first_img %}
+                      <img src="{{ first_img.image.url }}" alt="{{ first_img.caption|default:room.class_label }}">
+                    {% else %}
+                      <p>No gallery images for {{ room.class_label }} (Capacity {{ room.capacity }}).</p>
+                    {% endif %}
+                  {% endwith %}
+              </div>
 
                 <div class="room-body">
                     <span class="room-badge">{{ room.available_count }} Available</span>
@@ -185,7 +186,7 @@
                         {{ room.capacity }} {% if room.capacity == 1 %}Guest{% else %}Guests{% endif %}
                         </strong>
                     </div>
-                    <span class="room-action">Select →</span>
+                    <a class="room-action" href="{% url 'room_detail' room.room_type room.capacity %}">Select →</a>
                     </div>
                 </div>
                 </article>
