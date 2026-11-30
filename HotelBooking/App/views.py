@@ -55,60 +55,6 @@ def landing_page(request):
         "room_groups": room_groups,
     })
 
-<<<<<<< HEAD
-def homepage(request):
-    available_rooms = Room.objects.filter(is_available=True)
-    room_type_labels = dict(Room.ROOM_TYPES)
-
-    # Sidebar counts by room_type
-    room_groups = []
-    for room_type, label in Room.ROOM_TYPES:
-        count = available_rooms.filter(room_type=room_type).count()
-        if count:
-            room_groups.append({
-                "value": room_type,
-                "label": label,
-                "count": count,
-            })
-
-    # Group cards strictly by class (room_type) and capacity
-    grouped_rooms_qs = (
-        available_rooms
-        .values("room_type", "capacity")
-        .annotate(available_count=Count("id"))
-        .order_by("room_type", "capacity")
-    )
-
-    variant_images_by_key = defaultdict(list)
-    for variant_img in RoomVariantImage.objects.order_by("room_type", "capacity", "id"):
-        variant_images_by_key[(variant_img.room_type, variant_img.capacity)].append(variant_img)
-
-    rooms = [
-        {
-            "room_type": item["room_type"],
-            "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
-            "capacity": item["capacity"],
-            "available_count": item["available_count"],
-            "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
-        }
-        for item in grouped_rooms_qs
-    ]
-
-    booking_form = BookingForm()
-    booking_form.fields["venue"].queryset = (
-        available_rooms.order_by("room_type", "name")
-    )
-
-    return render(request, "page/home.html", {
-        "booking_form": booking_form,
-        "room_groups": room_groups,
-        "available_rooms_count": available_rooms.count(),
-        "rooms": rooms,
-    })
-
-=======
->>>>>>> 87f0b6c (Bugged fixed)
-
 def room_detail(request, room_type, capacity):
     room_type_labels = dict(Room.ROOM_TYPES)
     if room_type not in room_type_labels:
@@ -347,8 +293,17 @@ def payment(request):
     })
 
 def create_booking_view(request):
+<<<<<<< HEAD
     if request.method != "POST":
         return redirect("homepage")
+=======
+    if request.method == 'POST':
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            booking = form.save(commit=False)
+            venue = booking.venue
+            
+>>>>>>> 4776e2e (Error fixed)
 
     form = BookingForm(request.POST)
     form.fields["venue"].queryset = Room.objects.filter(is_available=True)
@@ -660,3 +615,4 @@ def profile(request):
         "room_type_summary": room_type_summary,
     }
     return render(request, "page/profile.html", context)
+

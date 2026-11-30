@@ -1,4 +1,3 @@
-from decimal import Decimal
 import uuid
 from decimal import Decimal
 from django.utils import timezone
@@ -27,7 +26,7 @@ class Room(models.Model):
     ROOM_TYPES = [
         ('Standard', 'Standard Room'),
         ('Deluxe', 'Deluxe / Suite'),
-        ('VIP', 'Important Guest')
+        ('VIP', 'Important Guest'),
     ]
     name = models.CharField(max_length=150)                                                     # Name of the Room
     room_number = models.IntegerField(default=200)                                              # Room number
@@ -62,12 +61,10 @@ class Room(models.Model):
         status = "Available" if self.is_available else "Booked"
         return f"{self.name} (Capacity: {self.capacity}) : [{status}]"
 
-# Room Type Proxies (Line 55 - 138)
 class StandardRoom(Room):
     class Meta:
         proxy = True
 
-    # Custom initialization for StandardRoom
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.extra_guest_fee = Decimal('300.00')
@@ -76,7 +73,6 @@ class StandardRoom(Room):
             if self.capacity is None:
                 self.capacity = 1
 
-    # Custom method to calculate the total cost for a StandardRoom booking
     def calculate_StandardRate(self, stay_duration):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
@@ -84,12 +80,11 @@ class StandardRoom(Room):
         if self.guest > self.capacity:
             room_total = (self.guest_count * self.extra_guest_fee) + total_rate
         return room_total
-
+    
 class DeluxeRoom(Room):
     class Meta:
         proxy = True
-       
-    # Custom initialization for DeluxeRoom     
+            
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.extra_guest_fee = Decimal('75.00')
@@ -97,8 +92,7 @@ class DeluxeRoom(Room):
             self.room_type = 'Deluxe'
             if self.capacity is None:
                 self.capacity = 3
-    
-    # Custom method to calculate the total cost for a DeluxeRoom booking    
+        
     def calculate_DeluxeRate(self, stay_duration, guest_count):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
@@ -111,8 +105,7 @@ class DeluxeRoom(Room):
 class VIPRoom(Room):
     class Meta:
         proxy = True
-    
-    # Custom initialization for VIPRoom        
+            
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.extra_guest_fee = Decimal('100.00')
@@ -120,33 +113,8 @@ class VIPRoom(Room):
             self.room_type = 'VIP'
             if self.capacity is None:
                 self.capacity = 4
-    
-    # Custom method to calculate the total cost for a VIPRoom booking    
+        
     def calculate_VIPRate(self, stay_duration, guest_count):
-        if stay_duration <= 0:
-            raise ValueError("Stay duration must be greater than 0")
-        total_rate = self.base_rate * stay_duration
-        if guest_count > self.capacity:
-            extra_guests = guest_count - self.capacity
-            total_rate += extra_guests * self.extra_guest_fee
-        return total_rate
-    
-<<<<<<< HEAD
-class DeluxePlusRoom(Room):
-    class Meta:
-        proxy = True
-    
-    # Custom initialization for DeluxePlusRoom        
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.extra_guest_fee = Decimal('125.00')
-        if not self.pk:
-            self.room_type = 'Deluxe Plus'
-            if self.capacity is None:
-                self.capacity = 5
-    
-    # Custom method to calculate the total cost for a DeluxePlusRoom booking    
-    def calculate_DeluxePlusRate(self, stay_duration, guest_count):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
         total_rate = self.base_rate * stay_duration
@@ -167,27 +135,9 @@ class RoomVariantImage(models.Model):
     def __str__(self):
         return f"{self.get_room_type_display()} (Cap: {self.capacity}) - {self.caption or self.image.name}"
 
-=======
->>>>>>> 87f0b6c (Bugged fixed)
 class RoomImage(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='rooms/gallery/')
-
-    def __str__(self):
-        return f"Image for {self.room.name}"
-
-class Itinerarie(models.Model):
-    ITINERARIES_TYPE = [
-            ('OUTDOOR & ADVENTURE PACKS', 'Adventure'),
-            ('WELLNESS & HYDRO-SPA PACKS', 'Wellness'),
-            ('DINING & CULINARY ADD-ONS', 'Dining'),
-            ('ENTERTAINMENT & LEISURE PASSES', 'Leisure')
-        ]
-    Itineraries_type = models.CharField(max_length=50, choices=ITINERARIES_TYPE, default='None')
-    itinerary_name = models.CharField(max_length=50)
-    price = models.IntegerField(default=0)
-    participant_count = models.IntegerField(default=1)
-    itinerary_description = models.TextField(max_length=5000)
 
     def __str__(self):
         return f"Image for {self.room.name}"
@@ -233,11 +183,7 @@ class Itinerarie(models.Model):
     def __str__(self):
             return self.pack_name
     
-    def calculate_rate(self, stay_duration):
-        if stay_duration <= 0:
-            raise ValueError("Stay duration must be greater than 0")
-        return self.base_rate * stay_duration
-    
+
 # Booking Structure / Booking Handler
 class Booking(models.Model):
     reservation_number = models.CharField(max_length=20, unique=True, blank=True)   # Unique Reservations number generated from UUID
