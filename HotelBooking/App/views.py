@@ -9,9 +9,10 @@ from .forms import BookingForm
 from django.db import IntegrityError
 
 from django.contrib.admin.views.decorators import staff_member_required
-from .models import UserProfile, Room, Booking, RoomVariantImage
+from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
 from django.db.models import Count
 from collections import defaultdict
+from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
 
 # Create your views here.
 
@@ -250,6 +251,20 @@ def receipt(request, reservation_number):
         user=request.user,
     )
     return render(request, "page/confirmation.html", {"booking": booking})
+
+
+def base(request):
+    itineraries = Itinerarie.objects.all()
+    try:
+        packs = Itinerarie
+    except HotelBookingError as error:
+        messages.error(request, str(error))
+    return render(request, "page/packs.html", {"packs": itineraries})
+
+def packs(request):
+    itineraries = Itinerarie.objects.all()
+    return render(request, "page/packs.html", {"packs": itineraries})
+
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):

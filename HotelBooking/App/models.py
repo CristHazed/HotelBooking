@@ -160,7 +160,7 @@ class Itinerarie(models.Model):
     pack_category = models.CharField(max_length=20, choices=CATEGORIES, default='Unassigned')
     price = models.IntegerField(default=0)
     summary = models.CharField(max_length=500, default='After-hours Observatory Deck and guided telescope')
-    inclusions = models.TextField(null=True, blank=True)
+    inclusions = models.JSONField(default=list, null=True, blank=True)
     price_note = models.CharField(max_length=20, choices=PACKAGE, default='per day')
     participants = models.IntegerField(default=0)
     itinerary_total = models.IntegerField(default=0)

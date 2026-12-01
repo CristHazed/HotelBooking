@@ -1,0 +1,30 @@
+{% extends "page/base.html" %}
+{% block title %}Packs and add-ons · Lushiux Hotel{% endblock %}
+
+{% block content %}
+<h1>Lushiux Experiences</h1>
+<h2>Packs and add-ons</h2>
+<p class="muted">Add experiences to any room booking.</p>
+
+<div class="card-grid">
+  {% for pack in packs %}
+  <article class="card">
+    <span class="tag">{{ pack.category|title }}</span>
+    <h3>{{ pack.title }}</h3>
+    <p class="price">{{ pack.price }} <small>{{ pack.price_note }}</small></p>
+    <p class="muted">{{ pack.summary }}</p>
+    <details class="inclusions">
+      <summary class="btn btn-outline">View inclusions</summary>
+      <ul>
+        {% for item in pack.inclusions %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn-primary" href="{% url 'book_venue' %}?pack={{ pack.pk }}">Add to booking</a>
+    </details>
+  </article>
+  {% empty %}
+    <p>No packs available.</p>
+  {% endfor %}
+</div>
+{% endblock %}

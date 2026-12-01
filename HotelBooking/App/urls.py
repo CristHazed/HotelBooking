@@ -12,6 +12,7 @@ urlpatterns = [
     path("booking/userinfo", views.booking_user_info, name='user_info'),
     path('book/', views.create_booking_view, name='book_venue'),
     path('book/success/', views.booking_success_view, name='booking_success'),
+    path('base/', views.base, name='base'),
     path('staff_book', views.manual_book, name='staff_book'),
     path("receipt/<str:reservation_number>/", views.receipt, name="confirmation"),
     path('my-admin/', views.custom_admin_dashboard, name='custom_admin'),
