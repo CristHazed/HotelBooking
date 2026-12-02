@@ -2,17 +2,20 @@
 {% block title %}Profile · Lushiux Hotel{% endblock %}
 
 {% block content %}
-<h1>{% if values.name %}Welcome, {{ values.name }}{% else %}Your profile{% endif %}</h1>
-<p class="muted">Your details are used to fill in the booking form.</p>
+<section class="page-hero">
+  <p class="eyebrow">Your profile</p>
+  <h1>{% if values.name %}Welcome, {{ values.name }}{% else %}Your profile{% endif %}</h1>
+  <p class="lede">Your details are used to fill in the booking form.</p>
+</section>
 
-<div class="card-grid" style="margin-bottom: 28px">
+<div class="card-grid" style="margin-bottom: 32px">
   <div class="card"><div class="stat">{{ bookings|length }}</div><p class="muted">Bookings this session</p></div>
   <div class="card"><div class="stat">{{ pack_count }}</div><p class="muted">Packs you can add</p></div>
 </div>
 
 <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
   <section class="card">
-    <h2>Guest details</h2>
+    <h2 style="margin-bottom: 22px">Guest details</h2>
     <form method="post" novalidate>
       {% csrf_token %}
       <div class="form-row">
@@ -32,17 +35,17 @@
   </section>
 
   <section class="card">
-    <h2>Recent bookings</h2>
+    <h2 style="margin-bottom: 22px">Recent bookings</h2>
     {% if bookings %}
       <ul class="row-list">
         {% for b in bookings|slice:":5" %}
           <li><span>{{ b.reference }} · Room {{ b.room }}</span><strong>{{ b.total }}</strong></li>
         {% endfor %}
       </ul>
-      <p style="margin-top:16px"><a href="{% url 'my_bookings' %}">See all bookings</a></p>
+      <p style="margin-top: 18px"><a href="{% url 'my_bookings' %}">See all bookings</a></p>
     {% else %}
       <p class="muted">No bookings yet. Pick a room to get started.</p>
-      <a class="btn btn-outline" href="{% url 'homepage' %}">Browse rooms</a>
+      <a class="btn" href="{% url 'homepage' %}">Browse rooms</a>
     {% endif %}
   </section>
 </div>
