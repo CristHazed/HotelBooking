@@ -5,39 +5,65 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Lushiux Hotel{% endblock %}</title>
-  {# Fonts need internet. Without it the CSS falls back to Georgia / system fonts. #}
+  {# Fonts need internet. Without it the CSS falls back to Times / system fonts. #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Cormorant+Garamond:wght@500;600&family=Italianno&family=Montserrat:wght@300;400;500;600&family=Tenor+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'style/base.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
-  <header class="site-header">
-    <div class="nav-bar">
-      <a class="brand" href="{% url 'landing' %}">
-        <img src="{% static 'img/logo.png' %}" alt="" width="52" height="40">
-        <span>Lushiux Hotel</span>
-      </a>
-      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Open menu">Menu</button>
-      <nav class="site-nav" id="siteNav" aria-label="Main">
-        <a href="{% url 'homepage' %}">Rooms</a>
-        <a href="{% url 'packs' %}">Experience</a>
-        {% if request.user.is_authenticated %}
-          <a href="{% url 'my_bookings' %}">My bookings</a>
-          <a href="{% url 'profile' %}" class="nav-user">Hi, {{ request.session.guest.name|default:request.user.username }}</a>
-          <form method="post" action="{% url 'logout' %}" style="margin:0">
-            {% csrf_token %}<button type="submit" class="link-button">Log out</button>
-          </form>
-        {% else %}
-          <a href="{% url 'login' %}">Log in</a>
-          <a href="{% url 'signup' %}" class="nav-cta">Sign up</a>
-        {% endif %}
-      </nav>
-    </div>
-  </header>
+<body class="{% block body_class %}page-inner{% endblock %}">
 
-  <main>
+{% block header %}
+  <header class="site-header">
+    {# navbar_class: "is-solid" = dark bar (inner pages). A page with a hero image can override it with an empty block. #}
+    <nav class="navbar {% block navbar_class %}is-solid{% endblock %}" aria-label="Main">
+      <a class="brand" href="{% url 'landing' %}">
+        <img src="{% static 'assets/Images/lushiux-hotel-gold-logo.webp' %}" alt="" class="brand-logo" width="56" height="48">
+        <span class="brand-name">LUSHIUX HOTEL</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">Menu</button>
+
+      <div class="nav-collapse" id="siteNav">
+        {% with current=request.resolver_match.url_name %}
+        <ul class="nav-links">
+          <li><a href="{% url 'landing' %}">Home</a></li>
+          <li><a href="{% url 'landing' %}#about">About us</a></li>
+          <li><a href="{% url 'landing' %}#suites">Suites</a></li>
+          <li><a href="{% url 'packs' %}" {% if current == 'packs' %}aria-current="page"{% endif %}>Experiences</a></li>
+          <li><a href="#contact">Contact us</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="{% url 'homepage' %}" class="btn-book">Book Now</a>
+          {% if request.user.is_authenticated %}
+            <details class="user-menu">
+              <summary class="btn-auth">Hi, {{ request.session.guest.name|default:request.user.username }}</summary>
+              <div class="user-menu-panel">
+                <a href="{% url 'my_bookings' %}">My bookings</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                {% if request.user.is_staff %}
+                  <a href="{% url 'custom_admin' %}">Staff dashboard</a>
+                  <a href="{% url 'verify_reservation' %}">Verify reservation</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}<button type="submit">Log out</button>
+                </form>
+              </div>
+            </details>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-auth">Log in / Sign up</a>
+          {% endif %}
+        </div>
+        {% endwith %}
+      </div>
+    </nav>
+  </header>
+{% endblock %}
+
+  {# main_class: "site-main" = centered column. A full-width page (landing) can override it with site-main-full. #}
+  <main class="{% block main_class %}site-main{% endblock %}">
     {% if messages %}
       {% for message in messages %}
         <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="alert">{{ message }}</div>
@@ -46,13 +72,66 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer">
-    <div class="inner">
-      <span>Lushiux Hotel</span>
-      <a href="{% url 'terms' %}">Terms and conditions</a>
+{% block footer %}
+  <footer id="contact" class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="{% static 'assets/Images/lushiux-hotel-gold-logo.webp' %}" alt="Lushiux Hotel emblem" class="footer-logo">
+        <span class="footer-brand-name">LUSHIUX HOTEL</span>
+        <p class="footer-tagline">The Canopy of Modern Escape</p>
+      </div>
+
+      <div class="footer-info">
+        <div class="footer-info-block">
+          <h3>ADDRESS</h3>
+          <p>Highland Canopy Ridge,<br>Cebu Mountains</p>
+        </div>
+        <div class="footer-info-block">
+          <h3>RESERVATIONS PHONE &amp; EMAIL</h3>
+          <p>
+            <a href="tel:+639123456789">+639123456789</a><br>
+            <a href="mailto:concierge@lushiuxhotel.com">concierge@lushiuxhotel.com</a>
+          </p>
+        </div>
+        <div class="footer-hours">
+          <div class="footer-hour-item"><h3>CHECK-IN</h3><p>3:00 PM</p></div>
+          <div class="footer-hour-item"><h3>CHECK-OUT</h3><p>12:00 PM</p></div>
+        </div>
+      </div>
+
+      <div class="footer-nav-col">
+        <ul class="footer-links">
+          <li><a href="{% url 'landing' %}">Home</a></li>
+          <li><a href="{% url 'landing' %}#about">About us</a></li>
+          <li><a href="{% url 'landing' %}#suites">Suites</a></li>
+          <li><a href="{% url 'packs' %}">Experiences</a></li>
+          <li><a href="{% url 'terms' %}">Terms and conditions</a></li>
+          <li><a href="{% url 'homepage' %}" class="footer-book-link">Book now</a></li>
+        </ul>
+        <div class="footer-socials">
+          <a href="#facebook" aria-label="Lushiux Hotel Facebook"><img src="{% static 'assets/Images/facebook-gold-icon.webp' %}" alt="Facebook"></a>
+          <a href="#instagram" aria-label="Lushiux Hotel Instagram"><img src="{% static 'assets/Images/instagram-gold-icon.webp' %}" alt="Instagram"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Lushiux Hotel. All rights reserved. Fictional demo, no real payments.</p>
     </div>
   </footer>
+{% endblock %}
+
   <script src="{% static 'JSFile/main.js' %}"></script>
+  <script>
+    /* A transparent navbar turns dark once the page is scrolled (same effect as the landing page). */
+    (function () {
+      var nav = document.querySelector('.navbar');
+      if (!nav || nav.classList.contains('is-solid')) return;
+      function update() { nav.classList.toggle('scrolled', window.scrollY > 40); }
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+    })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
