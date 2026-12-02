@@ -489,10 +489,12 @@ def receipt(request, reservation_number):
 
 
 def base(request):
-    return packs_view(request)
+    itineraries = Itinerarie.objects.all()
+    return render(request, "page/packs.html", {"packs": itineraries})
 
 def packs(request):
-    return packs_view(request)
+    itineraries = Itinerarie.objects.all()
+    return render(request, "page/packs.html", {"packs": itineraries})
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
@@ -532,16 +534,23 @@ def verify_reservation_view(request):
     return render(request, 'page/verify_reservation.html', {'booking': booking, 'query': query})
 
 # Filter and display available hotel packages by category
+# Filter and display available hotel packages by category
 def packs_view(request):
     catalog = PackCatalog()
     category = request.GET.get("category", "all").strip().lower()
+    itineraries = Itinerarie.objects.all()
+
     try:
-        packs = catalog.by_category(category)
+        catalog.by_category(category)
     except HotelBookingError as error:
         messages.error(request, str(error))
-        packs, category = catalog.all(), "all"
+        category = "all"
+
+    if category != "all":
+        itineraries = itineraries.filter(category__iexact=category)
+
     return render(request, "page/packs.html", {
-        "packs": packs,
+        "packs": itineraries,
         "selected": category,
         "categories": catalog.CATEGORIES,
     })
