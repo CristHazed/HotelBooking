@@ -534,7 +534,6 @@ def verify_reservation_view(request):
     return render(request, 'page/verify_reservation.html', {'booking': booking, 'query': query})
 
 # Filter and display available hotel packages by category
-# Filter and display available hotel packages by category
 def packs_view(request):
     catalog = PackCatalog()
     category = request.GET.get("category", "all").strip().lower()
@@ -547,8 +546,7 @@ def packs_view(request):
         category = "all"
 
     if category != "all":
-        itineraries = itineraries.filter(category__iexact=category)
-
+        itineraries = itineraries.filter(pack_category__iexact=category)
     return render(request, "page/packs.html", {
         "packs": itineraries,
         "selected": category,
