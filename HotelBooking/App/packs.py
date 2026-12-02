@@ -14,6 +14,7 @@ class Pack:
         self.summary = summary
         self.inclusions = inclusions
         self.price_note = price_note or self.default_note
+        self.image = ""
 
     @property
     def price(self):
@@ -127,6 +128,21 @@ class PackCatalog:
                           price_note="per person / 3 hours"),
         ]
 
+        images = {
+            "stargazing": "exp-stargazing.webp",
+            "canopy-expedition": "exp-canopy.webp",
+            "ridge-river-trek": "exp-ridge-river.webp",
+            "thermal-spa": "exp-thermal-spa.webp",
+            "hydro-spa": "exp-hydro-spa.webp",
+            "continental-breakfast": "exp-continental-breakfast.webp",
+            "grand-breakfast": "exp-breakfast-buffet.webp",
+            "karaoke-pod": "exp-karaoke.webp",
+            "gaming-lounge": "exp-gaming-lounge.webp",
+        }
+        for pack in self.packs:
+            if pack.pack_id in images:
+                pack.image = "assets/Images/" + images[pack.pack_id]
+
     def all(self):
         return self.packs
 
@@ -144,7 +160,6 @@ class PackCatalog:
             raise InvalidPackError(f"Unknown pack category: '{category}'.")
         return [pack for pack in self.packs if pack.category == category]
     
-    # Adds all chosen packs         selections = {pack_id: number_of_people}
     def price_selection(self, selections, nights):
         lines = []
         total = 0
