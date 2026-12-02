@@ -76,7 +76,9 @@ class StandardRoom(Room):
     def calculate_StandardRate(self, stay_duration):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
-        total_rate = self.base_rate * stay_duration
+        
+        total_rate = self.price_per_night * stay_duration
+        
         if self.guest > self.capacity:
             room_total = (self.guest_count * self.extra_guest_fee) + total_rate
         return room_total
@@ -96,7 +98,9 @@ class DeluxeRoom(Room):
     def calculate_DeluxeRate(self, stay_duration, guest_count):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
-        total_rate = self.base_rate * stay_duration
+        
+        total_rate = self.price_per_night * stay_duration
+        
         if guest_count > self.capacity:
             extra_guests = guest_count - self.capacity
             total_rate += extra_guests * self.extra_guest_fee
@@ -117,7 +121,9 @@ class VIPRoom(Room):
     def calculate_VIPRate(self, stay_duration, guest_count):
         if stay_duration <= 0:
             raise ValueError("Stay duration must be greater than 0")
-        total_rate = self.base_rate * stay_duration
+        
+        total_rate = self.price_per_night * stay_duration
+        
         if guest_count > self.capacity:
             extra_guests = guest_count - self.capacity
             total_rate += extra_guests * self.extra_guest_fee
