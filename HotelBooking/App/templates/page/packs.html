@@ -1,10 +1,13 @@
 {% extends "page/base.html" %}
-{% block title %}Packs and add-ons · Lushiux Hotel{% endblock %}
+{% load static %}
+{% block title %}Experiences · Lushiux Hotel{% endblock %}
 
 {% block content %}
-<h1>Lushiux Experiences</h1>
-<h2>Packs and add-ons</h2>
-<p class="muted">Add experiences to any room booking.</p>
+<section class="page-hero">
+  <p class="eyebrow">Packs and add-ons</p>
+  <h1>Lushiux Experiences</h1>
+  <p class="lede">Add experiences to any room booking.</p>
+</section>
 
 <div class="chip-row" role="group" aria-label="Filter packs by category">
   <a class="chip {% if selected == 'all' %}is-active{% endif %}" href="{% url 'packs' %}"
@@ -17,21 +20,24 @@
 
 <div class="card-grid">
   {% for pack in packs %}
-  <article class="card">
-    <span class="tag">{{ pack.category|title }}</span>
-    <h3>{{ pack.name }}</h3>
-    <p class="price">{{ pack.formatted_price }} <small>{{ pack.price_note }}</small></p>
-    <p class="muted">{{ pack.summary }}</p>
-    <details class="inclusions">
-      <summary class="btn btn-outline">View inclusions</summary>
-      <ul>
-        {% for item in pack.inclusions %}<li>{{ item }}</li>{% endfor %}
-      </ul>
-      <a class="btn btn-primary" href="{% url 'book_venue' %}?pack={{ pack.pack_id }}">Add to booking</a>
-    </details>
+  <article class="card card-media">
+    {% if pack.image %}<img class="card-image" src="{% static pack.image %}" alt="" loading="lazy">{% endif %}
+    <div class="card-body">
+      <span class="tag">{{ pack.category|title }}</span>
+      <h3>{{ pack.name }}</h3>
+      <p class="price">{{ pack.formatted_price }} <small>{{ pack.price_note }}</small></p>
+      <p class="muted">{{ pack.summary }}</p>
+      <details class="inclusions">
+        <summary class="btn">View inclusions</summary>
+        <ul>
+          {% for item in pack.inclusions %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        <a class="btn btn-primary" href="{% url 'book_venue' %}?pack={{ pack.pack_id }}">Add to booking</a>
+      </details>
+    </div>
   </article>
   {% empty %}
-  <p>No packs match this filter. Choose “All” to see every pack.</p>
+  <p class="muted">No packs match this filter. Choose “All” to see every pack.</p>
   {% endfor %}
 </div>
 {% endblock %}
