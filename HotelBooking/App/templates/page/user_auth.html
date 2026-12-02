@@ -1,0 +1,289 @@
+{% extends "page/base.html" %}
+{% load static %}
+
+{% block title %}Sign in to continue · Lushiux Hotel{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-gate {
+    --forest: #082e22;
+    --forest-dark: #052319;
+    --gold: #ddbd52;
+    --gold-light: #f1dda0;
+    --cream: #f5f1e5;
+    --muted: #bdc9bd;
+
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: none;
+    min-height: calc(100vh - 80px);
+    margin-left: -50vw;
+    display: grid;
+    place-items: center;
+    padding: clamp(28px, 6vw, 80px) 24px;
+    color: var(--cream);
+    background:
+      linear-gradient(110deg, rgba(5, 35, 25, .9), rgba(5, 35, 25, .72)),
+      url("{% static 'assets/Images/landing-page-background.webp' %}") center / cover fixed;
+  }
+
+  .auth-gate *,
+  .auth-gate *::before,
+  .auth-gate *::after {
+    box-sizing: border-box;
+  }
+
+  .auth-gate__card {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    width: min(1000px, 100%);
+    overflow: hidden;
+    border: 1px solid rgba(221, 189, 82, .65);
+    background: var(--forest);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, .38);
+  }
+
+  .auth-gate__story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: 530px;
+    padding: clamp(28px, 5vw, 56px);
+    background:
+      linear-gradient(0deg, rgba(3, 30, 21, .95), rgba(3, 30, 21, .1) 85%),
+      url("{% static 'assets/Images/landing-page-background.webp' %}") center / cover;
+  }
+
+  .auth-gate__story::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(221, 189, 82, .48);
+    pointer-events: none;
+  }
+
+  .auth-gate__story-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-gate__eyebrow {
+    margin: 0 0 13px;
+    color: var(--gold);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .auth-gate__story h1 {
+    max-width: 500px;
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(2.8rem, 5vw, 4.8rem)/.95 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .auth-gate__story h1 em {
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .auth-gate__story p:last-child {
+    max-width: 420px;
+    margin: 18px 0 0;
+    color: rgba(255,255,255,.82);
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+
+  .auth-gate__actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(28px, 5vw, 54px);
+    background:
+      radial-gradient(circle at 100% 0, rgba(221, 189, 82, .12), transparent 18rem),
+      linear-gradient(145deg, #124633, #082e22);
+  }
+
+  .auth-gate__mark {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    margin-bottom: 22px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--gold-light);
+    font: 500 1.5rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .auth-gate__actions h2 {
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(2rem, 3vw, 2.8rem)/1 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .auth-gate__copy {
+    margin: 12px 0 24px;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.7;
+  }
+
+  .auth-gate__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+    min-height: 54px;
+    border: 1px solid var(--gold);
+    padding: 0 18px;
+    color: var(--forest-dark);
+    background: var(--gold);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+  }
+
+  .auth-gate__button:hover {
+    color: var(--gold-light);
+    background: transparent;
+  }
+
+  .auth-gate__button--secondary {
+    margin-top: 11px;
+    color: var(--gold-light);
+    background: transparent;
+  }
+
+  .auth-gate__button--secondary:hover {
+    color: var(--forest-dark);
+    background: var(--gold);
+  }
+
+  .auth-gate__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: #9fb0a3;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+
+  .auth-gate__divider::before,
+  .auth-gate__divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(221, 189, 82, .25);
+  }
+
+  .auth-gate__privacy {
+    margin: 20px 0 0;
+    color: #aebdb1;
+    font-size: .72rem;
+    line-height: 1.6;
+  }
+
+  .auth-gate__back {
+    display: inline-block;
+    margin-top: 22px;
+    color: var(--gold-light);
+    font-size: .8rem;
+    text-decoration: none;
+  }
+
+  .auth-gate__back:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .auth-gate {
+      min-height: auto;
+      padding: 22px 16px 40px;
+      background-attachment: scroll;
+    }
+
+    .auth-gate__card {
+      grid-template-columns: 1fr;
+    }
+
+    .auth-gate__story {
+      min-height: 300px;
+    }
+
+    .auth-gate__actions {
+      padding: 30px 24px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .auth-gate__story {
+      min-height: 260px;
+      padding: 28px;
+    }
+
+    .auth-gate__story::before {
+      inset: 10px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'user_info' as user_info_url %}
+{% with destination=next_url|default:user_info_url %}
+<section class="auth-gate">
+  <div class="auth-gate__card">
+    <div class="auth-gate__story">
+      <div class="auth-gate__story-content">
+        <p class="auth-gate__eyebrow">Your canopy stay awaits</p>
+        <h1>Make this stay<br><em>your own.</em></h1>
+        <p>
+          Sign in or create an account to continue your reservation
+          and add your guest details.
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-gate__actions">
+      <div class="auth-gate__mark" aria-hidden="true">✦</div>
+      <p class="auth-gate__eyebrow">Reservation access</p>
+      <h2>Welcome to Lushiux.</h2>
+      <p class="auth-gate__copy">
+        Log in to continue with your booking, or create an account
+        to start your stay.
+      </p>
+
+      <a class="auth-gate__button"
+         href="{% url 'login' %}?next={{ destination|urlencode }}">
+        <span>Log in</span><span aria-hidden="true">→</span>
+      </a>
+
+      <div class="auth-gate__divider">New to Lushiux?</div>
+
+      <a class="auth-gate__button auth-gate__button--secondary"
+         href="{% url 'signup' %}?next={{ destination|urlencode }}">
+        <span>Create an account</span><span aria-hidden="true">→</span>
+      </a>
+
+      <p class="auth-gate__privacy">
+        Your booking details will be available after you sign in.
+      </p>
+
+      <a class="auth-gate__back" href="{% url 'homepage' %}">
+        ← Back to rooms
+      </a>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endblock %}

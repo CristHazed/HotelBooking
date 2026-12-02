@@ -73,6 +73,8 @@
                     {{ form.password2.errors }}
                 </div>
 
+                <input type="hidden" name="next" value="{{ next_url }}">
+
                 <button type="submit" class="btn btn-primary btn-block">Create Membership Account</button>
             </form>
 

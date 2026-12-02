@@ -1,0 +1,306 @@
+{# App/templates/page/receipt.html #}
+{% extends "page/base.html" %}
+
+{% block title %}Receipt | Lushiux Hotel{% endblock %}
+
+{% block content %}
+<style>
+  .receipt-page {
+    min-height: calc(100vh - 72px);
+    padding: 2.5rem 1rem;
+    background: #f3f1e9;
+    color: #17241d;
+  }
+
+  .receipt-toolbar {
+    display: flex;
+    width: min(100%, 760px);
+    justify-content: flex-end;
+    margin: 0 auto 1rem;
+  }
+
+  .print-button {
+    padding: 0.7rem 1rem;
+    border: 0;
+    background: #0a3a2b;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .receipt {
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid #d8d2bd;
+    background: #fff;
+    box-shadow: 0 12px 36px rgb(0 0 0 / 8%);
+  }
+
+  .receipt-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #0a3a2b;
+  }
+
+  .hotel-name {
+    margin: 0;
+    color: #0a3a2b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+  }
+
+  .hotel-meta,
+  .receipt-meta {
+    margin-top: 0.5rem;
+    color: #5c665f;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .receipt-label {
+    color: #0a3a2b;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .receipt-number {
+    margin-top: 0.4rem;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-section {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e4e1d7;
+  }
+
+  .receipt-section h2 {
+    margin: 0 0 1rem;
+    color: #0a3a2b;
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .receipt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+  }
+
+  .receipt-field span {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: #687169;
+    font-size: 0.78rem;
+  }
+
+  .receipt-field strong {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .receipt-table th,
+  .receipt-table td {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #e8e5dc;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .receipt-table th {
+    color: #687169;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .receipt-table th:last-child,
+  .receipt-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .receipt-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    color: #0a3a2b;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .receipt-footer {
+    padding-top: 1.5rem;
+    color: #687169;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .receipt-header {
+      flex-direction: column;
+    }
+
+    .receipt-label,
+    .receipt-number {
+      text-align: left;
+    }
+
+    .receipt-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    @page {
+      margin: 16mm;
+      size: auto;
+    }
+
+    body {
+      background: #fff !important;
+    }
+
+    .receipt-page {
+      min-height: 0;
+      padding: 0;
+      background: #fff;
+    }
+
+    .receipt-toolbar {
+      display: none !important;
+    }
+
+    .receipt {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .receipt,
+    .receipt * {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
+
+<main class="receipt-page">
+  <div class="receipt-toolbar">
+    <button class="print-button" type="button" onclick="window.print()">
+      Print receipt
+    </button>
+  </div>
+
+  <article class="receipt">
+    <header class="receipt-header">
+      <div>
+        <h1 class="hotel-name">Lushiux Hotel</h1>
+        <div class="hotel-meta">
+          Cebu Mountains<br>
+          Cebu, Philippines
+        </div>
+      </div>
+
+      <div>
+        <div class="receipt-label">Official receipt</div>
+        <div class="receipt-number">
+          Reservation #{{ booking.reservation_number }}
+        </div>
+        <div class="receipt-meta">
+          Issued {{ booking.created_at|date:"M d, Y" }}
+        </div>
+      </div>
+    </header>
+
+    <section class="receipt-section">
+      <h2>Guest and stay details</h2>
+      <div class="receipt-grid">
+        <div class="receipt-field">
+          <span>Guest</span>
+          <strong>{{ booking.user.get_full_name|default:booking.user.username }}</strong>
+        </div>
+        <div class="receipt-field">
+          <span>Email</span>
+          <strong>{{ booking.user.email|default:"—" }}</strong>
+        </div>
+        <div class="receipt-field">
+          <span>Room</span>
+          <strong>{{ booking.venue }}</strong>
+        </div>
+        <div class="receipt-field">
+          <span>Guests</span>
+          <strong>Room capacity: {{ booking.venue.capacity }}</strong>
+        </div>
+        <div class="receipt-field">
+          <span>Check in</span>
+          <strong>{{ booking.booking_date|date:"M d, Y" }}</strong>
+        </div>
+        <div class="receipt-field">
+          <span>Check out</span>
+          <strong>{{ booking.checkout_date|date:"M d, Y" }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="receipt-section">
+      <h2>Charges</h2>
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Room accommodation</td>
+            <td>₱{{ room_subtotal }}</td>
+          </tr>
+
+          {% for itinerary in booking.itineraries.all %}
+            <tr>
+              <td>Experience: {{ itinerary.pack_name }}</td>
+              <td>₱{{ itinerary.price }}</td>
+            </tr>
+          {% empty %}
+              <tr>
+                <td>No itinerary selected</td>
+                <td> - </td>
+              </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="receipt-total">
+        <span>Total paid</span>
+        <span>₱{{ booking.total_cost }}</span>
+      </div>
+    </section>
+
+    <footer class="receipt-footer">
+      Thank you for staying with Lushiux Hotel.<br>
+      Please keep this receipt for your records.
+    </footer>
+  </article>
+</main>
+{% endblock %}

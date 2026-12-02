@@ -6,7 +6,18 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib import messages
 from .forms import BookingForm
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
+from types import SimpleNamespace
+from urllib.parse import urlencode
+from datetime import datetime
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.contrib.admin.views.decorators import staff_member_required
 from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
@@ -126,11 +137,10 @@ def room_detail(request, room_type, capacity):
     }
     return render(request, "page/room_detail.html", context)
 
-def booking_user_info(request):
-    return render(request, 'page/user_info.html')
-
 # Sign Up Template
 def signup_view(request):
+    next_url = _safe_next_url(request, "homepage")
+
     if request.method == "POST":
         form = CustomSignUpForm(request.POST)
 
@@ -147,25 +157,35 @@ def signup_view(request):
                     request,
                     "Your account was created successfully. Please sign in.",
                 )
-                return redirect("login")
+                login_url = reverse("login")
+                query = urlencode({"next": next_url})
+                return redirect(f"{login_url}?{query}")
     else:
         form = CustomSignUpForm()
 
-    return render(request, "page/signup.html", {"form": form})
-
+    return render(
+        request,
+        "page/signup.html",
+        {"form": form, "next_url": next_url},
+    )
 # Login Page Template
 def login_view(request):
-    if request.method == 'POST':
+    next_url = _safe_next_url(request, "homepage")
+
+    if request.method == "POST":
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            return redirect('homepage') 
+            return redirect(next_url)
     else:
         form = AuthenticationForm()
 
-    return render(request, 'page/login.html', {'form': form})
-
+    return render(
+        request,
+        "page/login.html",
+        {"form": form, "next_url": next_url},
+    )
 # Log In required Templates
 @login_required
 def profile(request):
@@ -204,33 +224,234 @@ def profile(request):
     }
     return render(request, "page/profile.html", context)
 
+def _safe_next_url(request, fallback_name="user_info"):
+    """Return a same-site next URL or fall back to a named route."""
+    candidate = request.POST.get("next") or request.GET.get("next")
 
-@login_required
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return candidate
+
+    return reverse(fallback_name)
+
+
+def booking_auth_required(request):
+    next_url = _safe_next_url(request)
+
+    if request.user.is_authenticated:
+        return redirect(next_url)
+
+    return render(
+        request,
+        "page/user_auth.html",
+        {"next_url": next_url},
+    )
+
+@login_required(login_url="booking_auth_required")
+def payment(request):
+    draft = request.session.get("booking_draft")
+    guest = request.session.get("booking_guest", {})
+
+    if not draft or not guest:
+        messages.error(request, "Complete your room and guest details first.")
+        return redirect("homepage")
+
+    if request.method == "POST":
+        with transaction.atomic():
+            # Lock the room while creating the booking so it can't be booked
+            # twice at the same time.
+            room = get_object_or_404(
+                Room.objects.select_for_update(),
+                pk=draft["venue_id"],
+                is_available=True,
+            )
+
+            checkin = datetime.fromisoformat(draft["booking_date"])
+            checkout = datetime.fromisoformat(draft["checkout_date"])
+
+            itineraries = list(
+                Itinerarie.objects.filter(
+                    pk__in=draft.get("itinerary_ids", [])
+                )
+            )
+
+            nights = max((checkout.date() - checkin.date()).days, 1)
+            room_subtotal = room.price_per_night * nights
+            itinerary_subtotal = sum(item.price for item in itineraries)
+            total = room_subtotal + itinerary_subtotal
+
+            booking = Booking.objects.create(
+                user=request.user,
+                venue=room,
+                booking_date=checkin,
+                checkout_date=checkout,
+                status="Confirmed",
+                total_cost=total,
+            )
+            booking.itineraries.set(itineraries)
+
+            room.is_available = False
+            room.save(update_fields=["is_available"])
+
+        # Clear this draft only after the booking has been saved.
+        request.session.pop("booking_draft", None)
+        request.session.pop("booking_guest", None)
+
+        return redirect("booking_success",reservation_number=booking.reservation_number)
+
+    # GET request: display the demo payment screen and booking summary.
+    room = get_object_or_404(
+        Room,
+        pk=draft["venue_id"],
+        is_available=True,
+    )
+
+    checkin = datetime.fromisoformat(draft["booking_date"])
+    checkout = datetime.fromisoformat(draft["checkout_date"])
+    selected_itineraries = Itinerarie.objects.filter(
+        pk__in=draft.get("itinerary_ids", [])
+    )
+
+    nights = max((checkout.date() - checkin.date()).days, 1)
+    room_subtotal = room.price_per_night * nights
+    itinerary_subtotal = sum(item.price for item in selected_itineraries)
+    estimated_total = room_subtotal + itinerary_subtotal
+
+    booking_summary = SimpleNamespace(
+        venue=room,
+        booking_date=checkin,
+        checkout_date=checkout,
+        itineraries=selected_itineraries,
+        total_cost=estimated_total,
+    )
+
+    return render(request, "page/payment_page.html", {
+        "booking": booking_summary,
+        "selected_itineraries": selected_itineraries,
+        "room_subtotal": room_subtotal,
+        "itinerary_subtotal": itinerary_subtotal,
+        "estimated_total": estimated_total,
+        "guest": guest,
+        "guest_count": draft.get("guest_count", "1"),
+        "demo_payment": True,
+    })
+
 def create_booking_view(request):
-    if request.method == 'POST':
-        form = BookingForm(request.POST)
-        if form.is_valid():
-            booking = form.save(commit=False)
-            venue = booking.venue
+    if request.method != "POST":
+        return redirect("homepage")
 
-            if venue.book():
-                booking.user = request.user
-                booking.status = "Confirmed"
-                booking.save()
-                form.save_m2m()
-                
-                return render(request, 'page/booking_success.html', {'booking': booking})
-            else:
-                form.add_error('venue', 'Sorry, this room/venue is already booked.')
-    else:
-        form = BookingForm()
+    form = BookingForm(request.POST)
+    form.fields["venue"].queryset = Room.objects.filter(is_available=True)
 
-    return render(request, 'page/landing.html', {'form': form})
+    if not form.is_valid():
+        messages.error(request, "Please check your room and stay dates.")
+        return redirect("homepage")
 
-# Renders successfull booking information
+    data = form.cleaned_data
+    checkin = data["booking_date"]
+    checkout = data["checkout_date"]
+
+    if checkout.date() <= checkin.date():
+        messages.error(request, "Check-out must be after check-in.")
+        return redirect("homepage")
+
+    request.session["booking_draft"] = {
+        "venue_id": data["venue"].pk,
+        "booking_date": checkin.isoformat(),
+        "checkout_date": checkout.isoformat(),
+        "itinerary_ids": list(
+            data["itineraries"].values_list("pk", flat=True)
+        ),
+        "guest_count": request.POST.get("guests", "1"),
+    }
+    return redirect("base")
+
+
+@login_required(login_url="booking_auth_required")
+def booking_user_info(request):
+    draft = request.session.get("booking_draft")
+
+    if not draft:
+        messages.error(request, "Choose a room before entering guest details.")
+        return redirect("homepage")
+
+    # The packs page adds selected IDs as ?itineraries=1&itineraries=2
+    itinerary_ids = request.GET.getlist("itineraries")
+    if itinerary_ids:
+        draft["itinerary_ids"] = itinerary_ids
+        request.session["booking_draft"] = draft
+
+    room = get_object_or_404(
+        Room,
+        pk=draft["venue_id"],
+        is_available=True,
+    )
+
+    checkin = datetime.fromisoformat(draft["booking_date"])
+    checkout = datetime.fromisoformat(draft["checkout_date"])
+
+    selected_itineraries = Itinerarie.objects.filter(
+        pk__in=draft.get("itinerary_ids", [])
+    )
+
+    nights = max((checkout.date() - checkin.date()).days, 1)
+    room_subtotal = room.price_per_night * nights
+    itinerary_subtotal = sum(pack.price for pack in selected_itineraries)
+    estimated_total = room_subtotal + itinerary_subtotal
+
+    booking_summary = SimpleNamespace(
+        venue=room,
+        booking_date=checkin,
+        checkout_date=checkout,
+        itineraries=selected_itineraries,
+        total_cost=estimated_total,
+    )
+
+    if request.method == "POST":
+        request.session["booking_guest"] = {
+            "first_name": request.POST.get("first_name", "").strip(),
+            "last_name": request.POST.get("last_name", "").strip(),
+            "email": request.POST.get("email", "").strip(),
+            "phone": request.POST.get("phone", "").strip(),
+            "country": request.POST.get("country", "").strip(),
+            "preferences": request.POST.get("preferences", "").strip(),
+        }
+        return redirect("payment")
+
+    return render(request, "page/user_info.html", {
+        "booking": booking_summary,
+        "selected_itineraries": selected_itineraries,
+        "room_subtotal": room_subtotal,
+        "itinerary_subtotal": itinerary_subtotal,
+        "estimated_total": estimated_total,
+        "guest_count": draft.get("guest_count", "1"),
+    })
+
+def user_auth_before_book(request):
+    return render(request, 'page/user_auth.html')
+
+
 @login_required
-def booking_success_view(request):
-    return render(request, 'page/booking_success.html')
+def booking_success_view(request, reservation_number):
+    booking = get_object_or_404(
+        Booking.objects.select_related("venue", "user").prefetch_related("itineraries"),
+        reservation_number=reservation_number,
+        user=request.user,
+    )
+
+    nights = max(
+        (booking.checkout_date.date() - booking.booking_date.date()).days,
+        1,
+    )
+    room_subtotal = booking.venue.price_per_night * nights
+
+    return render(request, "page/confirmation.html", {
+        "booking": booking,
+        "room_subtotal": room_subtotal,
+    })
 
 # My Bookings Template
 @login_required
@@ -246,11 +467,21 @@ def my_bookings_view(request):
 @login_required
 def receipt(request, reservation_number):
     booking = get_object_or_404(
-        Booking.objects.select_related("venue"),
+        Booking.objects.select_related("venue", "user").prefetch_related("itineraries"),
         reservation_number=reservation_number,
         user=request.user,
     )
-    return render(request, "page/confirmation.html", {"booking": booking})
+
+    nights = max(
+        (booking.checkout_date.date() - booking.booking_date.date()).days,
+        1,
+    )
+    room_subtotal = booking.venue.price_per_night * nights
+
+    return render(request, "page/receipt.html", {
+        "booking": booking,
+        "room_subtotal": room_subtotal,
+    })
 
 
 def base(request):

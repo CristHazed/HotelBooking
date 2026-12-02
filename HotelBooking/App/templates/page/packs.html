@@ -1,30 +1,924 @@
 {% extends "page/base.html" %}
-{% block title %}Packs and add-ons · Lushiux Hotel{% endblock %}
+{% load static %}
+
+{% block title %}Canopy Experiences · Lushiux Hotel{% endblock %}
+
+{% block extra_head %}
+<style>
+  .experiences-page {
+    --forest: #082e22;
+    --forest-deep: #052319;
+    --forest-light: #124633;
+    --gold: #ddbd52;
+    --gold-light: #f1dda0;
+    --cream: #f5f1e5;
+    --muted: #bdc9bd;
+
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: none;
+    margin-left: -50vw;
+    overflow: hidden;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(54, 111, 74, .35), transparent 34rem),
+      linear-gradient(145deg, var(--forest) 0%, var(--forest-deep) 100%);
+  }
+
+  .experiences-page *,
+  .experiences-page *::before,
+  .experiences-page *::after {
+    box-sizing: border-box;
+  }
+
+  .experiences-page__inner {
+    width: min(1320px, calc(100% - 56px));
+    margin: 0 auto;
+  }
+
+  .experiences-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(330px, 42vw, 510px);
+    margin: 0 calc((1320px - 100vw) / 2);
+    padding: 64px max(28px, calc((100vw - 1320px) / 2));
+    background:
+      linear-gradient(90deg, rgba(4, 32, 23, .9), rgba(4, 32, 23, .56) 55%, rgba(4, 32, 23, .16)),
+      url("{% static 'assets/Images/experiences-background.webp' %}") center / cover no-repeat;
+    border-bottom: 1px solid rgba(221, 189, 82, .55);
+  }
+
+  .experiences-hero__content {
+    max-width: 700px;
+  }
+
+  .experiences-eyebrow {
+    margin: 0 0 12px;
+    color: var(--gold);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .experiences-hero h1 {
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(3rem, 7vw, 6rem)/.92 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experiences-hero h1 em {
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .experiences-hero__copy {
+    max-width: 540px;
+    margin: 20px 0 0;
+    color: rgba(255,255,255,.84);
+    font-size: .98rem;
+    line-height: 1.75;
+  }
+
+  .experiences-flow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(221, 189, 82, .25);
+    color: #9eafa3;
+    font-size: .73rem;
+    white-space: nowrap;
+  }
+
+  .experiences-flow span {
+    color: var(--gold-light);
+  }
+
+  .experiences-flow b {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .experiences-content {
+    padding: 42px 0 110px;
+  }
+
+  .experiences-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 25px;
+  }
+
+  .experiences-heading h2 {
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(2.2rem, 4.5vw, 3.8rem)/1 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experiences-heading h2 em {
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .experiences-heading__copy {
+    max-width: 520px;
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.65;
+  }
+
+  .experiences-search {
+    width: min(310px, 100%);
+    min-height: 46px;
+    border: 1px solid rgba(221, 189, 82, .45);
+    padding: 0 14px;
+    color: var(--cream);
+    background: rgba(3, 30, 21, .55);
+    font: inherit;
+  }
+
+  .experiences-search::placeholder {
+    color: #a9b7aa;
+  }
+
+  .experiences-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .experiences-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .experiences-filter {
+    border: 1px solid rgba(221, 189, 82, .35);
+    padding: 9px 14px;
+    color: #d1dbd1;
+    background: transparent;
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+    transition: color .2s ease, background .2s ease, border .2s ease;
+  }
+
+  .experiences-filter:hover,
+  .experiences-filter.is-active {
+    border-color: var(--gold);
+    color: var(--forest-deep);
+    background: var(--gold);
+  }
+
+  .experiences-count {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: .78rem;
+  }
+
+  .experiences-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    perspective: 1400px;
+  }
+
+  .experience-card {
+    min-width: 0;
+    min-height: 390px;
+  }
+
+  .experience-card[hidden] {
+    display: none;
+  }
+
+  .experience-card__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 390px;
+    transform-style: preserve-3d;
+    transition: transform .65s cubic-bezier(.2,.72,.2,1);
+  }
+
+  .experience-card.is-flipped .experience-card__inner {
+    transform: rotateY(180deg);
+  }
+
+  .experience-card__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(221, 189, 82, .65);
+    background: var(--forest-light);
+    backface-visibility: hidden;
+  }
+
+  .experience-card__front {
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .22);
+  }
+
+  .experience-card__back {
+    transform: rotateY(180deg);
+    padding: 24px;
+    background:
+      radial-gradient(circle at 90% 5%, rgba(221,189,82,.14), transparent 16rem),
+      linear-gradient(145deg, #114432, #06271d);
+  }
+
+  .experience-card__image {
+    position: relative;
+    display: grid;
+    min-height: 195px;
+    place-items: center;
+    overflow: hidden;
+    color: var(--gold-light);
+    background:
+      linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .65)),
+      url("{% static 'assets/Images/experiences-background.webp' %}") center / cover;
+  }
+
+  .experience-card[data-category="wellness"] .experience-card__image {
+    background-position: 30% center;
+  }
+
+  .experience-card[data-category="dining"] .experience-card__image {
+    background-position: 75% center;
+  }
+
+  .experience-card[data-category="leisure"] .experience-card__image {
+    background-position: right center;
+  }
+
+  .experience-card__image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-bottom: 1px solid rgba(221, 189, 82, .45);
+    background: linear-gradient(0deg, rgba(4, 30, 21, .45), transparent 65%);
+  }
+
+  .experience-card__image-mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 68px;
+    height: 68px;
+    place-items: center;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--gold-light);
+    background: rgba(5, 35, 25, .54);
+    font: 500 1.8rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experience-card__category {
+    position: absolute;
+    z-index: 2;
+    top: 14px;
+    left: 14px;
+    padding: 7px 10px;
+    color: var(--forest-deep);
+    background: var(--gold);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .experience-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 19px;
+  }
+
+  .experience-card__body h3 {
+    margin: 0;
+    color: var(--cream);
+    font: 600 1.7rem/1.05 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experience-card__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 10px 0 18px;
+    color: #c4d0c5;
+    font-size: .81rem;
+    line-height: 1.65;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .experience-card__bottom {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    border-top: 1px solid rgba(221, 189, 82, .28);
+    padding-top: 14px;
+  }
+
+  .experience-card__price {
+    margin: 0;
+    color: #b9c8bc;
+    font-size: .72rem;
+  }
+
+  .experience-card__price strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--gold-light);
+    font: 600 1.55rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experience-card__flip {
+    border: 0;
+    padding: 8px 0 8px 8px;
+    color: var(--gold-light);
+    background: transparent;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .experience-card__flip:hover {
+    color: white;
+  }
+
+  .experience-card__back h3 {
+    margin: 0 0 8px;
+    color: var(--gold-light);
+    font: 600 1.9rem/1.05 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .experience-card__back-copy {
+    margin: 0 0 16px;
+    color: #c4d0c5;
+    font-size: .82rem;
+    line-height: 1.65;
+  }
+
+  .experience-card__back-label {
+    margin: 8px 0;
+    color: var(--gold);
+    font-size: .67rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .experience-card__inclusions {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    color: #d4ded5;
+    font-size: .78rem;
+    list-style: none;
+  }
+
+  .experience-card__inclusions li::before {
+    content: "✦";
+    margin-right: 8px;
+    color: var(--gold);
+  }
+
+  .experience-card__back-bottom {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    border-top: 1px solid rgba(221, 189, 82, .28);
+    padding-top: 14px;
+  }
+
+  .experience-card__participants {
+    width: 92px;
+    border: 1px solid rgba(221, 189, 82, .5);
+    padding: 8px;
+    color: var(--cream);
+    background: rgba(3, 30, 21, .6);
+  }
+
+  .experience-card__select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 39px;
+    border: 1px solid var(--gold);
+    padding: 8px 12px;
+    color: var(--forest-deep);
+    background: var(--gold);
+    font: inherit;
+    font-size: .76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .experience-card__select.is-selected {
+    color: var(--gold-light);
+    background: transparent;
+  }
+
+  .experience-card__select:hover {
+    filter: brightness(1.08);
+  }
+
+  .experiences-empty {
+    grid-column: 1 / -1;
+    padding: 36px;
+    border: 1px solid rgba(221, 189, 82, .4);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .experience-selection {
+    position: fixed;
+    z-index: 20;
+    right: 24px;
+    bottom: 22px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: min(820px, calc(100% - 48px));
+    margin: auto;
+    border: 1px solid var(--gold);
+    padding: 14px 18px;
+    color: var(--cream);
+    background: rgba(5, 35, 25, .97);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .32);
+  }
+
+  .experience-selection[hidden] {
+    display: none;
+  }
+
+  .experience-selection__text {
+    margin: 0;
+    color: #c3d0c4;
+    font-size: .8rem;
+  }
+
+  .experience-selection__text strong {
+    color: var(--gold-light);
+  }
+
+  .experience-selection__continue {
+    flex: 0 0 auto;
+    border: 1px solid var(--gold);
+    padding: 11px 16px;
+    color: var(--forest-deep);
+    background: var(--gold);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .experiences-hero {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.experience-card__flip-back {
+  align-self: flex-start;
+  margin: 0 0 14px;
+  border: 1px solid rgba(221, 189, 82, .55);
+  padding: 8px 11px;
+  color: var(--gold-light);
+  background: transparent;
+  font: inherit;
+  font-size: .74rem;
+  cursor: pointer;
+}
+
+.experience-card__flip-back:hover {
+  color: var(--forest-deep);
+  background: var(--gold);
+}
+
+@media (max-width: 650px) {
+  .experiences-hero {
+    margin-inline: 0;
+  }
+}
+
+/* Let each card grow to fit its longest face. */
+.experience-card {
+  min-height: 0;
+}
+
+.experience-card__inner {
+  display: grid;
+  height: auto;
+  min-height: 0;
+}
+
+.experience-card__face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-height: 390px;
+  overflow: visible;
+}
+
+.experience-card__front {
+  overflow: hidden;
+}
+
+.experience-card__back {
+  overflow: visible;
+}
+
+/* Keep the card faces aligned while allowing long details to expand. */
+.experience-card__body,
+.experience-card__back {
+  min-width: 0;
+}
+
+/* Prevent long inclusions or text from forcing content outside the card. */
+.experience-card__inclusions li,
+.experience-card__back-copy,
+.experience-card__body h3 {
+  overflow-wrap: anywhere;
+}
+
+.experience-card__back-bottom {
+  flex-wrap: wrap;
+}
+
+.experience-card__participants {
+  max-width: 100%;
+}
+
+.experiences-grid {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.experience-card {
+  display: flex;
+  height: 100%;
+}
+
+.experience-card__inner {
+  display: grid;
+  flex: 1;
+  height: 100%;
+  min-height: 390px;
+}
+
+.experience-card__face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-height: 390px;
+}
+
+.experience-card__front {
+  overflow: hidden;
+}
+
+.experience-card__back {
+  overflow: visible;
+}
+
+@media (max-width: 650px) {
+  .experiences-grid {
+    grid-auto-rows: auto;
+  }
+
+  .experience-card,
+  .experience-card__inner,
+  .experience-card__face {
+    height: auto;
+  }
+}
+
+  @media (max-width: 980px) {
+    .experiences-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 650px) {
+    .experiences-page__inner {
+      width: calc(100% - 32px);
+    }
+
+    .experiences-hero {
+      min-height: 370px;
+      margin-right: -16px;
+      margin-left: -16px;
+      padding: 52px 22px;
+      background-position: 58% center;
+    }
+
+    .experiences-hero__copy {
+      font-size: .9rem;
+    }
+
+    .experiences-content {
+      padding-top: 32px;
+    }
+
+    .experiences-heading {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .experiences-search {
+      width: 100%;
+    }
+
+    .experiences-toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .experiences-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .experience-card,
+    .experience-card__inner {
+      min-height: 370px;
+    }
+
+    .experience-card__image {
+      min-height: 175px;
+    }
+
+    .experience-selection {
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      width: calc(100% - 24px);
+      padding: 12px;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .experience-selection {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .experience-selection__continue {
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<h1>Lushiux Experiences</h1>
-<h2>Packs and add-ons</h2>
-<p class="muted">Add experiences to any room booking.</p>
+<div class="experiences-page">
+  <section class="experiences-hero">
+    <div class="experiences-hero__content">
+      <p class="experiences-eyebrow">Beyond the room · Curated for your stay</p>
+      <h1>Make room for<br><em>something more.</em></h1>
+      <p class="experiences-hero__copy">
+        Add a little adventure, a slower morning, or a memorable meal
+        to your time in the canopy.
+      </p>
+    </div>
+  </section>
 
-<div class="card-grid">
-  {% for pack in packs %}
-  <article class="card">
-    <span class="tag">{{ pack.category|title }}</span>
-    <h3>{{ pack.title }}</h3>
-    <p class="price">{{ pack.price }} <small>{{ pack.price_note }}</small></p>
-    <p class="muted">{{ pack.summary }}</p>
-    <details class="inclusions">
-      <summary class="btn btn-outline">View inclusions</summary>
-      <ul>
-        {% for item in pack.inclusions %}
-          <li>{{ item }}</li>
+  <div class="experiences-page__inner">
+    <nav class="experiences-flow" aria-label="Booking steps">
+      <span>01 · Choose your room</span><b>→</b>
+      <span>02 · Experiences</span><b>→</b>
+      <span>03 · Guest details</span><b>→</b>
+      <span>04 · Payment</span>
+    </nav>
+
+    <section class="experiences-content">
+      <div class="experiences-heading">
+        <div>
+          <p class="experiences-eyebrow">Lushiux experiences</p>
+          <h2>Choose your <em>itinerary.</em></h2>
+          <p class="experiences-heading__copy">
+            Each experience is designed to complement your stay.
+            Select one to add it to your trip, or open a card to see what’s included.
+          </p>
+        </div>
+
+        <label>
+          <span class="visually-hidden">Search experiences</span>
+          <input class="experiences-search"
+                 type="search"
+                 id="experienceSearch"
+                 placeholder="Search experiences">
+        </label>
+      </div>
+
+      <div class="experiences-toolbar">
+        <div class="experiences-filters" aria-label="Filter experiences">
+          <button class="experiences-filter is-active" type="button" data-category="all">All experiences</button>
+          <button class="experiences-filter" type="button" data-category="adventure">Adventure</button>
+          <button class="experiences-filter" type="button" data-category="wellness">Wellness</button>
+          <button class="experiences-filter" type="button" data-category="dining">Dining</button>
+          <button class="experiences-filter" type="button" data-category="leisure">Leisure</button>
+        </div>
+        <span class="experiences-count"><strong id="experienceCount">{{ packs|length }}</strong> experiences</span>
+      </div>
+
+      <div class="experiences-grid" id="experienceGrid">
+        {% for pack in packs %}
+          <article class="experience-card"
+                   data-category="{{ pack.pack_category|lower }}"
+                   data-name="{{ pack.pack_name|lower }} {{ pack.summary|lower }}"
+                   data-pack-id="{{ pack.pk }}">
+            <div class="experience-card__inner">
+              <div class="experience-card__face experience-card__front">
+                <div class="experience-card__image">
+                  <span class="experience-card__category">
+                    {{ pack.get_pack_category_display|default:pack.pack_category }}
+                  </span>
+                  <span class="experience-card__image-mark" aria-hidden="true">✦</span>
+                </div>
+
+                <div class="experience-card__body">
+                  <h3>{{ pack.pack_name }}</h3>
+                  <p class="experience-card__summary">{{ pack.summary }}</p>
+
+                  <div class="experience-card__bottom">
+                    <p class="experience-card__price">
+                      From
+                      <strong>₱{{ pack.price }}</strong>
+                      {{ pack.get_price_note_display|default:pack.price_note }}
+                    </p>
+                    <button class="experience-card__flip"
+                            type="button"
+                            aria-label="View details for {{ pack.pack_name }}">
+                      View details ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="experience-card__face experience-card__back">
+                <p class="experiences-eyebrow">
+                  {{ pack.get_pack_category_display|default:pack.pack_category }}
+                </p>
+                <h3>{{ pack.pack_name }}</h3>
+                <p class="experience-card__back-copy">{{ pack.summary }}</p>
+                <button class="experience-card__flip-back" type="button">← Back to experience</button>
+                <p class="experience-card__back-label">What’s included</p>
+                <ul class="experience-card__inclusions">
+                  {% for item in pack.inclusions %}
+                    <li>{{ item }}</li>
+                  {% empty %}
+                    <li>A curated Lushiux experience</li>
+                    <li>Arranged by our guest team</li>
+                  {% endfor %}
+                </ul>
+
+                <div class="experience-card__back-bottom">
+                  <label class="room-booking__field">
+                    <span class="experiences-eyebrow">Participants</span>
+                    <input class="experience-card__participants"
+                           type="number"
+                           min="1"
+                           value="1"
+                           aria-label="Number of participants for {{ pack.pack_name }}">
+                  </label>
+                  <button class="experience-card__select" type="button">
+                    <span aria-hidden="true">＋</span> Add to stay
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="experiences-empty">
+            <p class="experiences-eyebrow">Coming soon</p>
+            <h3>No experiences are available right now.</h3>
+            <p>Please check again soon.</p>
+          </div>
         {% endfor %}
-      </ul>
-      <a class="btn btn-primary" href="{% url 'book_venue' %}?pack={{ pack.pk }}">Add to booking</a>
-    </details>
-  </article>
-  {% empty %}
-    <p>No packs available.</p>
-  {% endfor %}
+      </div>
+
+      <p class="experiences-empty" id="experienceNoResults" hidden>
+        No experiences match your search. Try another category or search term.
+      </p>
+    </section>
+  </div>
+
+  <aside class="experience-selection" id="experienceSelection" hidden>
+    <p class="experience-selection__text">
+      <strong id="selectedExperienceCount">0</strong> experiences selected
+    </p>
+    <a class="experience-selection__continue"
+       id="continueToGuest"
+       href="{% url 'user_info' %}">
+      Continue to guest information →
+    </a>
+  </aside>
 </div>
+
+<script>
+  (() => {
+    const grid = document.getElementById("experienceGrid");
+    if (!grid) return;
+
+    const cards = [...grid.querySelectorAll(".experience-card")];
+    const filters = [...document.querySelectorAll(".experiences-filter")];
+    const search = document.getElementById("experienceSearch");
+    const count = document.getElementById("experienceCount");
+    const noResults = document.getElementById("experienceNoResults");
+    const selectionBar = document.getElementById("experienceSelection");
+    const selectedCount = document.getElementById("selectedExperienceCount");
+    const continueLink = document.getElementById("continueToGuest");
+    const selected = new Set();
+    let activeCategory = "all";
+    function updateCards() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const categoryMatches =
+          activeCategory === "all" || card.dataset.category === activeCategory;
+        const searchMatches = card.dataset.name.includes(query);
+        const show = categoryMatches && searchMatches;
+
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      count.textContent = visible;
+      noResults.hidden = visible > 0;
+    }
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        activeCategory = filter.dataset.category;
+        filters.forEach((button) => button.classList.remove("is-active"));
+        filter.classList.add("is-active");
+        updateCards();
+      });
+    });
+
+    search.addEventListener("input", updateCards);
+
+    cards.forEach((card) => {
+      const flipButton = card.querySelector(".experience-card__flip");
+      const selectButton = card.querySelector(".experience-card__select");
+      const id = card.dataset.packId;
+
+      card.addEventListener("click", (event) => {
+  const control = event.target.closest(
+    ".experience-card__flip, .experience-card__flip-back"
+  );
+
+  if (!control || !card.contains(control)) return;
+
+  card.classList.toggle(
+    "is-flipped",
+    control.classList.contains("experience-card__flip")
+  );
+});
+
+      selectButton.addEventListener("click", () => {
+        if (selected.has(id)) {
+          selected.delete(id);
+          selectButton.classList.remove("is-selected");
+          selectButton.innerHTML = '<span aria-hidden="true">＋</span> Add to stay';
+        } else {
+          selected.add(id);
+          selectButton.classList.add("is-selected");
+          selectButton.innerHTML = '<span aria-hidden="true">✓</span> Added';
+        }
+
+        selectedCount.textContent = selected.size;
+        selectionBar.hidden = selected.size === 0;
+
+        const url = new URL(continueLink.href, window.location.origin);
+        url.searchParams.delete("itineraries");
+        selected.forEach((packId) => url.searchParams.append("itineraries", packId));
+        continueLink.href = url.toString();
+      });
+    });
+  })();
+</script>
 {% endblock %}
