@@ -489,17 +489,10 @@ def receipt(request, reservation_number):
 
 
 def base(request):
-    itineraries = Itinerarie.objects.all()
-    try:
-        packs = Itinerarie
-    except HotelBookingError as error:
-        messages.error(request, str(error))
-    return render(request, "page/packs.html", {"packs": itineraries})
+    return packs_view(request)
 
 def packs(request):
-    itineraries = Itinerarie.objects.all()
-    return render(request, "page/packs.html", {"packs": itineraries})
-
+    return packs_view(request)
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
