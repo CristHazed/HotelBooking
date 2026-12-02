@@ -293,17 +293,12 @@ def payment(request):
     })
 
 def create_booking_view(request):
-<<<<<<< HEAD
-    if request.method != "POST":
-        return redirect("homepage")
-=======
     if request.method == 'POST':
         form = BookingForm(request.POST)
         if form.is_valid():
             booking = form.save(commit=False)
             venue = booking.venue
             
->>>>>>> 4776e2e (Error fixed)
 
     form = BookingForm(request.POST)
     form.fields["venue"].queryset = Room.objects.filter(is_available=True)
