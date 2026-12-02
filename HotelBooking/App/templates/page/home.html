@@ -1,192 +1,244 @@
+{% extends "page/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Stay | Luxious Hotel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
+{% block title %}Rooms · Lushiux Hotel{% endblock %}
+
+{% block extra_head %}
   <link rel="stylesheet" href="{% static 'style/home.css' %}">
-</head>
-<body>
-  <aside class="sidebar">
-    <a class="brand" href="{% url 'landing' %}">
-      <span class="brand-mark">L</span>
-      <span>LUXIOUS <small>HOTEL</small></span>
-    </a>
+{% endblock %}
 
-    <p class="nav-caption">YOUR SPACE</p>
-    <nav class="side-nav">
-      <a class="nav-item active" href="{% url 'homepage' %}">
-        <span>⌂</span> Overview
+{% block content %}
+<div class="hotel-home">
+  <section class="hotel-hero">
+    <div class="hotel-hero__content">
+      <p class="hotel-hero__eyebrow">Lushiux Hotel · Cebu Mountains</p>
+      <h1>A quieter kind<br>of <em>escape.</em></h1>
+      <p class="hotel-hero__copy">
+        Find your place in the canopy. Thoughtful rooms, mountain air,
+        and space to slow down.
+      </p>
+      <a class="hotel-button hotel-button--gold" href="#available-rooms">
+        Explore our rooms <span aria-hidden="true">↓</span>
       </a>
-      <a class="nav-item" href="{% url 'my_bookings' %}#booking">
-        <span>▤</span> My Bookings
-      </a>
-      <a class="nav-item" href="{% url 'landing' %}#rooms">
-        <span>＋</span> Explore rooms
-      </a>
-    </nav>
-
-    <div class="sidebar-note">
-      <span class="leaf-mark">✳</span>
-      <p>A quieter stay<br>is waiting for you.</p>
-      <a href="{% url 'landing' %}#booking">Plan your visit →</a>
     </div>
+    <div class="hotel-hero__caption">
+      <span>Highland Canopy Ridge</span>
+      <span>Cebu, Philippines</span>
+    </div>
+  </section>
 
-    <a class="back-link" href="{% url 'landing' %}">← Back to hotel website</a>
-  </aside>
+  <section class="hotel-search-wrap" aria-label="Find a room">
+    <form class="hotel-search" method="get">
+      <label class="hotel-search__field">
+        <span>Check in</span>
+        <input type="date" name="checkin" value="{{ request.GET.checkin }}">
+      </label>
 
-  <main class="main-content">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">LUXIOUS HOTEL · GUEST DASHBOARD</p>
-        <p class="topbar-subtitle">Your stay, all in one place.</p>
-      </div>
-      <div class="user-chip">
-        <span class="avatar">
-          {% if profile and profile.fullname %}
-            {{ profile.fullname|first|upper }}
-          {% else %}
-            {{ request.user.username|first|upper }}
-          {% endif %}
-        </span>
-        <span>
-          <strong>
-            {% if profile and profile.fullname %}
-              {{ profile.fullname }}
-            {% else %}
-              {{ request.user.username }}
-            {% endif %}
-          </strong>
-          <small>{{ request.user.email }}</small>
-        </span>
-      </div>
-    </header>
+      <label class="hotel-search__field">
+        <span>Check out</span>
+        <input type="date" name="checkout" value="{{ request.GET.checkout }}">
+      </label>
 
-    <section class="welcome">
-      <div>
-        <p class="eyebrow">WELCOME BACK</p>
-        <h1>Good to see you,<br><em>
-          {% if profile and profile.fullname %}
-            {{ profile.fullname }}
-          {% else %}
-            {{ request.user.username }}
-          {% endif %}
-        </em></h1>
-        <p>Your next moment of calm is just a few steps away.</p>
-      </div>
-      <a class="button button-gold" href="{% url 'landing' %}#booking">
-        Plan a stay <span>↗</span>
-      </a>
-    </section>
+      <label class="hotel-search__field hotel-search__guests">
+        <span>Guests</span>
+        <select name="guests">
+          <option value="1">1 guest</option>
+          <option value="2" selected>2 guests</option>
+          <option value="3">3 guests</option>
+          <option value="4">4 guests</option>
+        </select>
+      </label>
 
-    <section class="stats-grid" aria-label="Your hotel overview">
-      <article class="stat-card">
-        <span class="stat-icon">▤</span>
-        <p class="stat-label">YOUR RESERVATIONS</p>
-        <strong>{{ booking_count }}</strong>
-        <small>All bookings on your account</small>
-      </article>
+      <button class="hotel-button hotel-button--forest" type="submit">
+        Find a room <span aria-hidden="true">→</span>
+      </button>
+    </form>
+  </section>
 
-      <article class="stat-card">
-        <span class="stat-icon">✳</span>
-        <p class="stat-label">ROOMS AVAILABLE</p>
-        <strong>{{ available_room_count }}</strong>
-        <small>Currently listed by the hotel</small>
-      </article>
-
-      <article class="stat-card forest-card">
-        <p class="stat-label">READY FOR A RESET?</p>
-        <strong>Make time<br>for yourself.</strong>
-        <a href="{% url 'landing' %}#booking">Find your next stay →</a>
-      </article>
-    </section>
-
-    <section class="dashboard-grid">
-      <article class="panel reservations-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">YOUR HISTORY</p>
-            <h2>Recent reservations</h2>
-          </div>
-          <a class="subtle-link" href="{% url 'landing' %}#booking">Book a room ↗</a>
+  <section class="hotel-rooms" id="available-rooms">
+    <div class="hotel-rooms__inner">
+      <div class="hotel-section-heading">
+        <div>
+          <p class="hotel-eyebrow">Your stay starts here</p>
+          <h2>Find your <em>room.</em></h2>
+          <p class="hotel-section-heading__copy">
+            Choose a room to see its details, availability, and nightly rate.
+          </p>
         </div>
 
-        {% if recent_bookings %}
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Reservation</th>
-                  <th>Room</th>
-                  <th>Arrival</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for booking in recent_bookings %}
-                  <tr>
-                    <td>
-                      <strong>{{ booking.reservation_number }}</strong>
-                    </td>
-                    <td>
-                      {{ booking.venue.name }}
-                      <small>{{ booking.venue.get_room_type_display }}</small>
-                    </td>
-                    <td>{{ booking.booking_date|date:"M j, Y · g:i a" }}</td>
-                    <td><span class="status">{{ booking.current_status }}</span></td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <div class="empty-state">
-            <span>✳</span>
-            <h3>Your next stay starts here.</h3>
-            <p>You don’t have any reservations yet. Explore the available room types and plan a visit.</p>
-            <a class="button button-forest" href="{% url 'landing' %}#booking">
-              Browse stays <span>→</span>
-            </a>
-          </div>
-        {% endif %}
-      </article>
+        <label class="hotel-room-search">
+          <span class="visually-hidden">Search room types</span>
+          <input id="roomSearch" type="search" placeholder="Search rooms">
+          <span aria-hidden="true">⌕</span>
+        </label>
+      </div>
 
-      <article class="panel availability-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">FIND YOUR FIT</p>
-            <h2>Room types</h2>
+      <div class="hotel-room-layout">
+        <aside class="hotel-filters" aria-label="Room filters">
+          <div class="hotel-filters__heading">
+            <h3>Room types</h3>
+            <button type="button" id="resetFilters">Reset</button>
           </div>
-        </div>
 
-        {% if room_type_summary %}
-          <ul class="type-list">
-            {% for room_type in room_type_summary %}
-              <li>
-                <span class="type-symbol">✳</span>
-                <span class="type-name">{{ room_type.label }}</span>
-                <span class="type-count">{{ room_type.count }} available</span>
-              </li>
+          <button class="hotel-filter is-active"
+                  type="button"
+                  data-room-type="all">
+            <span>All available rooms</span>
+            <span>{{ available_rooms_count }}</span>
+          </button>
+
+          {% for group in room_groups %}
+            <button class="hotel-filter"
+                    type="button"
+                    data-room-type="{{ group.value|lower }}">
+              <span>{{ group.label }}</span>
+              <span>{{ group.count }}</span>
+            </button>
+          {% empty %}
+            <p class="hotel-filters__empty">No rooms are currently available.</p>
+          {% endfor %}
+        </aside>
+
+        <div class="hotel-room-results">
+          <div class="hotel-room-results__bar">
+            <p><strong id="visibleRoomCount">{{ rooms|length }}</strong> room options</p>
+            <label class="hotel-sort">
+              <span>Sort by</span>
+              <select id="roomSort">
+                <option value="featured">Recommended</option>
+                <option value="name">Room type</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="hotel-room-grid" id="roomGrid">
+            {% for room in rooms %}
+              <article class="hotel-room-card"
+                       data-room-type="{{ room.room_type|lower }}"
+                       data-room-name="{{ room.class_label|lower }}"
+                       data-capacity="{{ room.capacity }}">
+                <a class="hotel-room-card__photo"
+                   href="{% url 'room_detail' room.room_type room.capacity %}"
+                   aria-label="View {{ room.class_label }}">
+                  {% with first_image=room.gallery_images.0 %}
+                    {% if first_image %}
+                      <img src="{{ first_image.image.url }}"
+                           alt="{{ first_image.caption|default:room.class_label }}"
+                           loading="lazy">
+                    {% else %}
+                      <span class="hotel-room-card__placeholder">
+                        Lushiux Hotel
+                      </span>
+                    {% endif %}
+                  {% endwith %}
+                  <span class="hotel-room-card__availability">
+                    {{ room.available_count }} available
+                  </span>
+                </a>
+
+                <div class="hotel-room-card__body">
+                  <p class="hotel-room-card__type">
+                    {{ room.room_type }} · Sleeps {{ room.capacity }}
+                  </p>
+                  <h3>{{ room.class_label }}</h3>
+                  <p class="hotel-room-card__description">
+                    A private retreat designed for comfort and quiet.
+                  </p>
+
+                  <div class="hotel-room-card__bottom">
+                    <p class="hotel-room-card__price">
+                      {% if room.min_price %}
+                        From <strong>${{ room.min_price }}</strong>
+                        <span>/ night</span>
+                      {% else %}
+                        <span>See rates and details</span>
+                      {% endif %}
+                    </p>
+                    <a href="{% url 'room_detail' room.room_type room.capacity %}"
+                       class="hotel-room-card__link">
+                      View room <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            {% empty %}
+              <div class="hotel-no-rooms">
+                <p class="hotel-eyebrow">A moment of quiet</p>
+                <h3>No rooms available right now</h3>
+                <p>Please check again soon or contact our reservations team.</p>
+              </div>
             {% endfor %}
-          </ul>
-          <a class="text-link" href="{% url 'landing' %}#rooms">Explore room types →</a>
-        {% else %}
-          <p class="muted">No rooms are currently listed as available.</p>
-        {% endif %}
-      </article>
-    </section>
+          </div>
 
-    <footer class="page-footer">
-      <span>Luxious Hotel · Modern comfort, rooted in nature.</span>
-      <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button class="link-button" type="submit">Log out</button>
-      </form>
-    </footer>
-  </main>
-</body>
-</html>
+          <p class="hotel-no-results" id="noRoomResults" hidden>
+            No rooms match your search. Try another room type or search term.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const grid = document.getElementById("roomGrid");
+    if (!grid) return;
+
+    const cards = [...grid.querySelectorAll(".hotel-room-card")];
+    const filters = [...document.querySelectorAll(".hotel-filter")];
+    const search = document.getElementById("roomSearch");
+    const count = document.getElementById("visibleRoomCount");
+    const noResults = document.getElementById("noRoomResults");
+    let selectedType = "all";
+
+    function updateRooms() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const matchesType =
+          selectedType === "all" || card.dataset.roomType === selectedType;
+        const searchableText =
+          `${card.dataset.roomName} ${card.dataset.roomType} ${card.dataset.capacity}`;
+        const matchesSearch = searchableText.includes(query);
+        const show = matchesType && matchesSearch;
+
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      count.textContent = visible;
+      noResults.hidden = visible > 0;
+    }
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        selectedType = filter.dataset.roomType;
+        filters.forEach((item) => item.classList.remove("is-active"));
+        filter.classList.add("is-active");
+        updateRooms();
+      });
+    });
+
+    search.addEventListener("input", updateRooms);
+
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      selectedType = "all";
+      search.value = "";
+      filters.forEach((item) => item.classList.remove("is-active"));
+      document.querySelector('[data-room-type="all"]').classList.add("is-active");
+      updateRooms();
+    });
+
+    document.getElementById("roomSort").addEventListener("change", (event) => {
+      if (event.target.value !== "name") return;
+
+      [...cards]
+        .sort((a, b) =>
+          a.dataset.roomName.localeCompare(b.dataset.roomName)
+        )
+        .forEach((card) => grid.appendChild(card));
+    });
+  })();
+</script>
+{% endblock %}
