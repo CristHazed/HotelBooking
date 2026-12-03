@@ -142,40 +142,55 @@ def login_view(request):
 # Log In required Templates
 @login_required
 def homepage(request):
-    profile = UserProfile.objects.filter(user=request.user).first()
+    available_rooms = Room.objects.filter(is_available=True)
+    room_type_labels = dict(Room.ROOM_TYPES)
 
-    bookings = (
-        Booking.objects
-        .filter(user=request.user)
-        .select_related("venue")
-        .order_by("-created_at")
+    # Sidebar counts by room_type
+    room_groups = []
+    for room_type, label in Room.ROOM_TYPES:
+        count = available_rooms.filter(room_type=room_type).count()
+        if count:
+            room_groups.append({
+                "value": room_type,
+                "label": label,
+                "count": count,
+            })
+
+    # Group cards strictly by class (room_type) and capacity
+    grouped_rooms_qs = (
+        available_rooms
+        .values("room_type", "capacity")
+        .annotate(available_count=Count("id"))
+        .order_by("room_type", "capacity")
     )
 
-    type_counts = (
-        Room.objects
-        .filter(is_available=True)
-        .values("room_type")
-        .annotate(count=Count("id"))
-        .order_by("room_type")
-    )
-    type_labels = dict(Room.ROOM_TYPES)
+    variant_images_by_key = defaultdict(list)
+    for variant_img in RoomVariantImage.objects.order_by("room_type", "capacity", "id"):
+        variant_images_by_key[(variant_img.room_type, variant_img.capacity)].append(variant_img)
 
-    room_type_summary = [
+    rooms = [
         {
-            "label": type_labels.get(row["room_type"], row["room_type"]),
-            "count": row["count"],
+            "room_type": item["room_type"],
+            "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
+            "capacity": item["capacity"],
+            "available_count": item["available_count"],
+            "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
         }
-        for row in type_counts
+        for item in grouped_rooms_qs
     ]
 
-    context = {
-        "profile": profile,
-        "recent_bookings": bookings[:5],
-        "booking_count": bookings.count(),
-        "available_room_count": Room.objects.filter(is_available=True).count(),
-        "room_type_summary": room_type_summary,
-    }
-    return render(request, "page/home.html", context)
+    booking_form = BookingForm()
+    booking_form.fields["venue"].queryset = (
+        available_rooms.order_by("room_type", "name")
+    )
+
+    return render(request, "page/home.html", {
+        "booking_form": booking_form,
+        "room_groups": room_groups,
+        "available_rooms_count": available_rooms.count(),
+        "rooms": rooms,
+    })
+
 
 def _safe_next_url(request, fallback_name="user_info"):
     """Return a same-site next URL or fall back to a named route."""
