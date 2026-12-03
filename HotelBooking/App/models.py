@@ -105,6 +105,48 @@ class Room(models.Model):
         )
         return getattr(proxy_room, method_name)(stay_duration, guest_count)
     
+    def get_booked_dates(self):
+        bookings = (
+            self.booking_set
+            .exclude(status__iexact="Cancelled")
+            .select_related("user")
+            .order_by("booking_date")
+        )
+        
+        booked_ranges = []
+        booked_dates = set()
+        
+        for booking in bookings:
+            start_date = booking.booking_date.date()
+            end_date = booking.checkout_date.date()
+            
+            booked_ranges.append({
+                "reservation_number": booking.reservation_number,
+                "guest": booking.user.get_full_name() or booking.user.username,
+                "check_in": start_date,
+                "check_out": end_date,
+                "status": booking.current_status,
+            })
+            
+            current = start_date
+            while current < end_date:
+                booked_dates.add(current)
+                current += timedelta(days=1)
+                
+            if start_date == end_date:
+                booked_dates.add(start_date)
+        
+        return {
+            "room": self,
+            "booked_ranges": booked_ranges,
+            "booked_dates": sorted(booked_dates),
+            "is_currently_booked": len(booked_ranges) > 0,
+        }
+    
+    @classmethod
+    def get_all_rooms_schedule(cls):
+        rooms = cls.objects.prefetch_related("booking_set__user").order_by("room_type", "room_number")
+        return [room.get_booked_dates() for room in rooms]
         
 class StandardRoom(Room):
     class Meta:
@@ -214,6 +256,12 @@ class RoomImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.room.name}"
+    
+class RoomCalendar(Room):
+    class Meta:
+        proxy = True
+        verbose_name = "Room Calendar"
+        verbose_name_plural = "Room Calendars"
     
 class Itinerarie(models.Model):
     CATEGORIES = [

@@ -1,0 +1,73 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 920px;">
+  <form method="get" style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
+    <label for="room-select"><strong>Choose Room:</strong></label>
+    <select id="room-select" name="room" onchange="this.form.submit()" style="min-width: 300px; padding: 6px;">
+      {% for r in rooms %}
+        <option value="{{ r.id }}" {% if selected_room and r.id == selected_room.id %}selected{% endif %}>
+          Room {{ r.room_number }} – {{ r.name }} ({{ r.room_type }})
+        </option>
+      {% endfor %}
+    </select>
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="month" value="{{ month }}">
+  </form>
+
+  {% if selected_room %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <a class="button" href="?room={{ selected_room.id }}&year={{ prev_year }}&month={{ prev_month }}">← Prev Month</a>
+      <h2 style="margin: 0;">{{ month_name }} · {{ selected_room.name }}</h2>
+      <a class="button" href="?room={{ selected_room.id }}&year={{ next_year }}&month={{ next_month }}">Next Month →</a>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; text-align: center; margin-bottom: 24px;">
+      <thead>
+        <tr>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Sun</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Mon</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Tue</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Wed</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Thu</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Fri</th>
+          <th style="padding: 8px; border: 1px solid var(--border-color);">Sat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in month_weeks %}
+          <tr>
+            {% for cell in week %}
+              <td style="
+                padding: 12px 6px;
+                border: 1px solid var(--border-color);
+                opacity: {% if cell.in_month %}1{% else %}0.35{% endif %};
+                background: {% if cell.is_booked %}#8b2635{% else %}transparent{% endif %};
+                color: {% if cell.is_booked %}#fff{% else %}inherit{% endif %};
+                font-weight: {% if cell.is_today or cell.is_booked %}bold{% endif %};
+              ">
+                <div>{{ cell.day }}</div>
+                <small>{% if cell.is_booked %}Booked{% elif cell.in_month %}Open{% endif %}</small>
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Bookings for {{ selected_room.name }}</h3>
+    {% if booked_ranges %}
+      <ul>
+        {% for b in booked_ranges %}
+          <li>
+            <strong>{{ b.reservation_number }}</strong> · {{ b.guest }}:
+            {{ b.check_in|date:"M d, Y" }} → {{ b.check_out|date:"M d, Y" }} ({{ b.status }})
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No active bookings for this room.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

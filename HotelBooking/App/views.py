@@ -625,4 +625,3 @@ def profile(request):
         "room_type_summary": room_type_summary,
     }
     return render(request, "page/profile.html", context)
-
