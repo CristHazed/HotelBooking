@@ -262,6 +262,34 @@
     background-position: right center;
   }
 
+  .experience-card[data-pack-slug*="stargazing"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-stargazing.webp' %}");
+  }
+  .experience-card[data-pack-slug*="canopy"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-canopy.webp' %}");
+  }
+  .experience-card[data-pack-slug*="ridge"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-ridge-river.webp' %}");
+  }
+  .experience-card[data-pack-slug*="thermal"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-thermal-spa.webp' %}");
+  }
+  .experience-card[data-pack-slug*="hydro"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-hydro-spa.webp' %}");
+  }
+  .experience-card[data-pack-slug*="continental"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-continental-breakfast.webp' %}");
+  }
+  .experience-card[data-pack-slug*="buffet"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-breakfast-buffet.webp' %}");
+  }
+  .experience-card[data-pack-slug*="karaoke"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-karaoke.webp' %}");
+  }
+  .experience-card[data-pack-slug*="gaming"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-gaming-lounge.webp' %}");
+  }
+
   .experience-card__image::after {
     content: "";
     position: absolute;
@@ -748,6 +776,7 @@
           <article class="experience-card"
                    data-category="{{ pack.pack_category|lower }}"
                    data-name="{{ pack.pack_name|lower }} {{ pack.summary|lower }}"
+                   data-pack-slug="{{ pack.pack_name|lower }}"
                    data-pack-id="{{ pack.pk }}">
             <div class="experience-card__inner">
               <div class="experience-card__face experience-card__front">
@@ -755,7 +784,6 @@
                   <span class="experience-card__category">
                     {{ pack.get_pack_category_display|default:pack.pack_category }}
                   </span>
-                  <span class="experience-card__image-mark" aria-hidden="true">✦</span>
                 </div>
 
                 <div class="experience-card__body">

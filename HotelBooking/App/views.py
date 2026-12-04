@@ -25,6 +25,10 @@ from django.db.models import Count
 from collections import defaultdict
 from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
 
+from .exceptions import HotelBookingError
+from .guest import Guest
+from .packs import PackCatalog
+
 # Create your views here.
 
 # Landing Page Template
@@ -486,16 +490,11 @@ def receipt(request, reservation_number):
 
 def base(request):
     itineraries = Itinerarie.objects.all()
-    try:
-        packs = Itinerarie
-    except HotelBookingError as error:
-        messages.error(request, str(error))
     return render(request, "page/packs.html", {"packs": itineraries})
 
 def packs(request):
     itineraries = Itinerarie.objects.all()
     return render(request, "page/packs.html", {"packs": itineraries})
-
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
@@ -533,3 +532,52 @@ def verify_reservation_view(request):
         booking = Booking.objects.filter(reservation_number__iexact=query).first()
     
     return render(request, 'page/verify_reservation.html', {'booking': booking, 'query': query})
+
+# Filter and display available hotel packages by category
+def packs_view(request):
+    catalog = PackCatalog()
+    category = request.GET.get("category", "all").strip().lower()
+    itineraries = Itinerarie.objects.all()
+
+    try:
+        catalog.by_category(category)
+    except HotelBookingError as error:
+        messages.error(request, str(error))
+        category = "all"
+
+    if category != "all":
+        itineraries = itineraries.filter(pack_category__iexact=category)
+    return render(request, "page/packs.html", {
+        "packs": itineraries,
+        "selected": category,
+        "categories": catalog.CATEGORIES,
+    })
+
+# Render static hotel terms and policies page
+def terms_view(request):
+    return render(request, "page/terms.html")
+
+# Display saved guest info, validate updates, and list session bookings
+def profile_view(request):
+    values = request.session.get("guest", {})
+
+    if request.method == "POST":
+        values = {
+            "name": request.POST.get("name", ""),
+            "email": request.POST.get("email", ""),
+            "phone": request.POST.get("phone", ""),
+        }
+        try:
+            guest = Guest(**values)
+        except HotelBookingError as error:
+            messages.error(request, str(error))
+        else:
+            request.session["guest"] = guest.to_dict()
+            messages.success(request, "Profile saved.")
+            return redirect("profile")
+
+    return render(request, "page/profile.html", {
+        "values": values,
+        "bookings": request.session.get("bookings", []),
+        "pack_count": len(PackCatalog().all()),
+    })      
