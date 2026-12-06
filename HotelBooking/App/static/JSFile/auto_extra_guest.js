@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Grab the value element inside Django Admin's existing extra_guest row
     const extraText = extraRow.querySelector(".readonly") || extraRow.querySelector("div > div") || extraRow.lastElementChild;
+    
 
     function updateExtraGuest() {
         const cap = parseInt(capInput.value, 10);
