@@ -431,6 +431,95 @@ details.inclusions[open] summary {
   color: var(--tan);
 }
 
+/* Shared landing page navigation and footer used by every booking page. */
+.booking-flow-main {
+  max-width: none;
+  padding: 0;
+}
+.booking-flow-main > .alert {
+  width: min(100% - 48px, 1180px);
+  margin: 14px auto;
+}
+.shared-landing-header {
+  position: relative;
+  z-index: 1001;
+  height: 86px;
+  background: #082e22;
+  border-bottom: 1px solid rgba(221, 189, 82, .55);
+}
+.shared-landing-header .navbar {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 5vw;
+  background: rgba(16, 26, 20, .88);
+}
+.shared-landing-header .brand { text-decoration: none; }
+.shared-landing-header .brand-logo { width: auto; height: 64px; max-width: 92px; object-fit: contain; flex: 0 0 auto; }
+.shared-landing-header .brand-name { margin-left:24px; color:#f4f4f4; font:400 1.05rem "Cinzel",serif; letter-spacing:.28em; }
+.shared-landing-footer { flex-shrink: 0; }
+.landing-brand-link { display: flex; align-items: center; text-decoration: none; }
+.landing-brand-link:hover { opacity: .86; }
+.shared-landing-header .nav-links { list-style: none; display: flex; gap: 30px; font-family: "Inter", sans-serif; }
+.shared-landing-header .nav-links a { color: #fff; font-size: .9rem; letter-spacing: .03em; text-decoration: none; }
+.shared-landing-header .nav-links a:hover { opacity: .75; }
+.shared-landing-header .btn-book { display:block; padding:12px 28px; color:#fff; background:#d8b836; font:500 1.1rem "Cormorant Garamond",serif; text-decoration:none; }
+.shared-landing-header .btn-auth { display:block; padding:8px 18px; color:#fff; background:rgba(35,31,30,.35); border:1px solid #fff; font:400 .9rem "Inter",sans-serif; text-align:center; text-decoration:none; }
+.shared-landing-footer { background:#053827; border-top:1.5px solid #d8b836; color:#f4efe6; padding:56px 6vw 28px; }
+.shared-landing-footer .footer-container { max-width:1260px; margin:0 auto; display:grid; grid-template-columns:1fr 1.3fr 1fr; align-items:start; gap:48px; }
+.shared-landing-footer .footer-brand, .shared-landing-footer .footer-info, .shared-landing-footer .footer-nav-col { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.shared-landing-footer .footer-logo { width:112px; height:auto; margin-bottom:14px; }
+.shared-landing-footer .footer-brand-name { color:#f4efe6; font-family:"Cinzel",serif; font-size:1.05rem; letter-spacing:.14em; margin-bottom:14px; }
+.shared-landing-footer .footer-tagline { color:#e8e0d4; font-size:.92rem; }
+.shared-landing-footer .footer-info { gap:24px; }
+.shared-landing-footer .footer-info-block h3, .shared-landing-footer .footer-hour-item h3 { margin:0 0 6px; color:#fff; font:400 .95rem "Inter",sans-serif; letter-spacing:.06em; }
+.shared-landing-footer .footer-info-block p, .shared-landing-footer .footer-info-block a, .shared-landing-footer .footer-hour-item p { color:#e8e0d4; font-size:.92rem; line-height:1.55; text-decoration:none; }
+.shared-landing-footer .footer-hours { display:flex; justify-content:center; gap:56px; margin-top:4px; }
+.shared-landing-footer .footer-links { list-style:none; display:flex; flex-direction:column; gap:14px; margin:0 0 24px; padding:0; }
+.shared-landing-footer .footer-links a { color:#f4efe6; font-size:.95rem; text-decoration:none; }
+.shared-landing-footer .footer-socials { display:flex; justify-content:center; gap:22px; }
+.shared-landing-footer .footer-socials img { width:34px; height:34px; object-fit:contain; }
+.shared-landing-footer .footer-bottom { max-width:1260px; margin:44px auto 0; text-align:center; }
+.shared-landing-footer .footer-bottom p { color:#d5ccc0; font-size:.82rem; letter-spacing:.02em; }
+
+@media (max-width: 960px) {
+  .shared-landing-header .navbar { padding: 12px 24px; }
+  .shared-landing-footer .footer-container { grid-template-columns:1fr; gap:40px; }
+}
+@media (max-width: 720px) {
+  .shared-landing-header { height:70px; }
+  .shared-landing-header .navbar { justify-content:center; }
+  .shared-landing-header .brand-logo { width:auto; height:48px; max-width:64px; }
+  .shared-landing-header .brand-name { display:none; }
+  .shared-landing-header .menu-toggle {
+    position:absolute;
+    left:14px;
+    display:inline-block;
+    border-color:rgba(221,189,82,.55);
+    color:#f4efe6;
+    background:transparent;
+  }
+  .shared-landing-header .nav-links {
+    position:absolute;
+    top:70px;
+    right:0;
+    left:0;
+    z-index:1002;
+    display:none;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:14px;
+    margin:0;
+    padding:18px 24px;
+    border-bottom:1px solid rgba(221,189,82,.55);
+    background:#101a14;
+  }
+  .shared-landing-header .nav-links.is-open { display:flex; }
+  .shared-landing-footer { padding:48px 24px 24px; }
+}
+
 /* ---------- SCREEN RESIZING ---------- */
 @media (max-width: 720px) {
   .menu-toggle {

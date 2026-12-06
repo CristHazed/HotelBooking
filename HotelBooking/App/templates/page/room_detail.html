@@ -5,6 +5,8 @@
   {% if not_found %}Room unavailable{% else %}{{ class_label }} · Lushiux Hotel{% endif %}
 {% endblock %}
 
+{% block main_class %}booking-flow-main{% endblock %}
+
 {% block extra_head %}
 <style>
   .room-page {
@@ -577,7 +579,7 @@
           <p class="room-info__eyebrow">{{ class_label }} Collection</p>
           <h1>{{ sample_room.name }}</h1>
           <p class="room-info__subtitle">
-            {{ class_label }} · Up to {{ capacity }} guest{% if capacity != 1 %}s{% endif %}
+            {{ class_label }} · {{ capacity }} base guest{% if capacity != 1 %}s{% endif %}, plus {{ extra_guest_count }} extra (max {{ maximum_guest_count }})
           </p>
 
           <p class="room-info__price">
@@ -589,7 +591,8 @@
 
           <div class="room-info__availability">
             <span>{{ available_count }} available</span>
-            <span>Maximum capacity: {{ capacity }}</span>
+            <span>Maximum guests: {{ capacity }}</span>
+            <span>Extra guests: {{ extra_guest_count }}</span>
             <span>Sample unit: #{{ sample_room.room_number }}</span>
           </div>
 
@@ -616,7 +619,7 @@
                          type="number"
                          name="guests"
                          min="1"
-                         max="{{ capacity }}"
+                         max="{{ maximum_guest_count }}"
                          value="1">
                 </div>
                                 <button class="room-booking__button" type="submit">
@@ -637,7 +640,7 @@
             <details open>
               <summary>Room details</summary>
               <p>
-                {{ class_label }} collection room for up to {{ capacity }} guest{% if capacity != 1 %}s{% endif %}.
+                {{ class_label }} collection room for {{ capacity }} guests, with {{ extra_guest_count }} extra guest{% if extra_guest_count != 1 %}s{% endif %} allowed (maximum {{ maximum_guest_count }} total).
                 {{ sample_room.room_description }}
               </p>
             </details>
@@ -666,7 +669,7 @@
           </div>
           <div class="room-highlight">
             <strong>Guest capacity</strong>
-            <span>Up to {{ capacity }} guest{% if capacity != 1 %}s{% endif %}</span>
+            <span>{{ capacity }} base + {{ extra_guest_count }} extra (max {{ maximum_guest_count }})</span>
           </div>
           <div class="room-highlight">
             <strong>Nightly rate</strong>

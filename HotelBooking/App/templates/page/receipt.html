@@ -2,12 +2,24 @@
 {% extends "page/base.html" %}
 
 {% block title %}Receipt | Lushiux Hotel{% endblock %}
+{% block main_class %}booking-flow-main{% endblock %}
 
 {% block content %}
 <style>
+  body:has(.receipt-page) > main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has(.receipt-page) > .shared-landing-footer {
+    display: none;
+  }
+
   .receipt-page {
-    min-height: calc(100vh - 72px);
-    padding: 2.5rem 1rem;
+    min-height: calc(100dvh - 76px);
+    padding: .4rem 1rem;
     background: #f3f1e9;
     color: #17241d;
   }
@@ -16,7 +28,7 @@
     display: flex;
     width: min(100%, 760px);
     justify-content: flex-end;
-    margin: 0 auto 1rem;
+    margin: 0 auto .45rem;
   }
 
   .print-button {
@@ -31,7 +43,7 @@
   .receipt {
     width: min(100%, 760px);
     margin: 0 auto;
-    padding: clamp(1.5rem, 5vw, 3rem);
+    padding: clamp(1rem, 2vw, 1.5rem);
     border: 1px solid #d8d2bd;
     background: #fff;
     box-shadow: 0 12px 36px rgb(0 0 0 / 8%);
@@ -42,7 +54,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-bottom: 1.5rem;
+    padding-bottom: .75rem;
     border-bottom: 2px solid #0a3a2b;
   }
 
@@ -50,16 +62,16 @@
     margin: 0;
     color: #0a3a2b;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: 400;
   }
 
   .hotel-meta,
   .receipt-meta {
-    margin-top: 0.5rem;
+    margin-top: 0.3rem;
     color: #5c665f;
     font-size: 0.88rem;
-    line-height: 1.6;
+    line-height: 1.4;
   }
 
   .receipt-label {
@@ -79,12 +91,12 @@
   }
 
   .receipt-section {
-    padding: 1.5rem 0;
+    padding: .75rem 0;
     border-bottom: 1px solid #e4e1d7;
   }
 
   .receipt-section h2 {
-    margin: 0 0 1rem;
+    margin: 0 0 .6rem;
     color: #0a3a2b;
     font-size: 0.76rem;
     letter-spacing: 0.12em;
@@ -94,12 +106,12 @@
   .receipt-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 2rem;
+    gap: .55rem 1.5rem;
   }
 
   .receipt-field span {
     display: block;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.15rem;
     color: #687169;
     font-size: 0.78rem;
   }
@@ -116,7 +128,7 @@
 
   .receipt-table th,
   .receipt-table td {
-    padding: 0.8rem 0;
+    padding: .45rem 0;
     border-bottom: 1px solid #e8e5dc;
     text-align: left;
     vertical-align: top;
@@ -138,32 +150,47 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding-top: 1rem;
+    padding-top: .6rem;
     color: #0a3a2b;
     font-size: 1.15rem;
     font-weight: 700;
   }
 
   .receipt-footer {
-    padding-top: 1.5rem;
+    padding-top: .75rem;
     color: #687169;
     font-size: 0.85rem;
-    line-height: 1.6;
+    line-height: 1.4;
     text-align: center;
   }
 
   @media (max-width: 520px) {
     .receipt-header {
-      flex-direction: column;
+      align-items: flex-start;
+      gap: .6rem;
     }
 
-    .receipt-label,
-    .receipt-number {
-      text-align: left;
+    .hotel-name {
+      font-size: 1.3rem;
     }
 
     .receipt-grid {
-      grid-template-columns: 1fr;
+      gap: .45rem .7rem;
+      font-size: .9rem;
+    }
+
+    .receipt {
+      padding: .8rem;
+    }
+
+    .receipt-section {
+      padding: .55rem 0;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      padding: .35rem 0;
+      font-size: .9rem;
     }
   }
 
