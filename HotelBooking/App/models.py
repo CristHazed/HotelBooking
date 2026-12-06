@@ -73,7 +73,8 @@ class Room(models.Model):
     def get_recommended_extra_guest(self):
         if not self.capacity or self.capacity < 1:
             return 0
-        return self.capacity // 3
+        return max(1, self.capacity // 3)
+
         
     def validate_extra_guest(self):
         if self.capacity is None or self.capacity < 1:
@@ -310,6 +311,7 @@ class Booking(models.Model):
     reservation_number = models.CharField(max_length=20, unique=True, blank=True)   # Unique Reservations number generated from UUID
     user = models.ForeignKey(User, on_delete=models.CASCADE)                        # Tracks the current active / logged in user
     venue = models.ForeignKey(Room, on_delete=models.CASCADE)                       # Selects the room info the user chose
+    guest_count = models.PositiveIntegerField(default=1)
     booking_date = models.DateTimeField()                                           # The reservation date selected by user
     checkout_date = models.DateTimeField()                                          # Check_out date selected by user
     status = models.CharField(max_length=50, default='Confirmed')                   # Status of the booking
@@ -345,8 +347,7 @@ class Booking(models.Model):
             (self.checkout_date.date() - self.booking_date.date()).days,
             0,
         )
-        guests = getattr(self, "guest_count", self.venue.capacity)
-        room_cost = self.venue.calculate_rate(nights, guests)
+        room_cost = self.venue.calculate_rate(nights, self.guest_count)
         itinerary_cost = sum(
             self.itinerary_total
             for selection in self.itinerary_selections.all()

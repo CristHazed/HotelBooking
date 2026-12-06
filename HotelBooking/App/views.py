@@ -231,6 +231,8 @@ def payment(request):
     if not draft or not guest:
         messages.error(request, "Complete your room and guest details first.")
         return redirect("homepage")
+    
+    guest_count = int(draft.get("guest_count", 1))
 
     if request.method == "POST":
         with transaction.atomic():
@@ -252,13 +254,14 @@ def payment(request):
             )
 
             nights = max((checkout.date() - checkin.date()).days, 1)
-            room_subtotal = room.price_per_night * nights
+            room_total_with_extra = room.calculate_rate(nights, guest_count)
             itinerary_subtotal = sum(item.price for item in itineraries)
-            total = room_subtotal + itinerary_subtotal
+            total = room_total_with_extra + itinerary_subtotal
 
             booking = Booking.objects.create(
                 user=request.user,
                 venue=room,
+                guest_count=guest_count,
                 booking_date=checkin,
                 checkout_date=checkout,
                 status="Confirmed",
@@ -290,6 +293,8 @@ def payment(request):
 
     nights = max((checkout.date() - checkin.date()).days, 1)
     room_subtotal = room.price_per_night * nights
+    room_total_with_extra = room.calculate_rate(nights, guest_count)
+    extra_guest_fee = room_total_with_extra - room_subtotal
     itinerary_subtotal = sum(item.price for item in selected_itineraries)
     estimated_total = room_subtotal + itinerary_subtotal
 
@@ -305,10 +310,11 @@ def payment(request):
         "booking": booking_summary,
         "selected_itineraries": selected_itineraries,
         "room_subtotal": room_subtotal,
+        "extra_guest_fee": extra_guest_fee,
         "itinerary_subtotal": itinerary_subtotal,
         "estimated_total": estimated_total,
         "guest": guest,
-        "guest_count": draft.get("guest_count", "1"),
+        "guest_count": guest_count,
         "demo_payment": True,
     })
 
