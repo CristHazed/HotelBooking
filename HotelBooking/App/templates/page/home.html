@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Rooms · Lushiux Hotel{% endblock %}
+{% block main_class %}booking-flow-main{% endblock %}
 
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'style/home.css' %}">
@@ -85,13 +86,6 @@
         <div class="hotel-room-results">
           <div class="hotel-room-results__bar">
             <p><strong id="visibleRoomCount">{{ rooms|length }}</strong> room options</p>
-            <label class="hotel-sort">
-              <span>Sort by</span>
-              <select id="roomSort">
-                <option value="featured">Recommended</option>
-                <option value="name">Room type</option>
-              </select>
-            </label>
           </div>
 
           <div class="hotel-room-grid" id="roomGrid">
@@ -222,15 +216,6 @@
       updateRooms();
     });
 
-    document.getElementById("roomSort").addEventListener("change", (event) => {
-      if (event.target.value !== "name") return;
-
-      [...cards]
-        .sort((a, b) =>
-          a.dataset.roomName.localeCompare(b.dataset.roomName)
-        )
-        .forEach((card) => grid.appendChild(card));
-    });
   })();
 </script>
 {% endblock %}

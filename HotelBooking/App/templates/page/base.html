@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Italianno&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'style/base.css' %}">
+  <link rel="stylesheet" href="{% static 'style/base.css' %}?v=20261206-stripfix">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -20,7 +20,8 @@
         <img src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="Lushiux Hotel" class="brand-logo">
         <span class="brand-name">LUSHIUX HOTEL</span>
       </a>
-      <ul class="nav-links">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Open menu">Menu</button>
+      <ul class="nav-links" id="siteNav">
         <li><a href="{% url 'homepage' %}">Home</a></li>
         <li><a href="{% url 'landing' %}#about">About us</a></li>
         <li><a href="{% url 'landing' %}#suites">Suites</a></li>
@@ -31,7 +32,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% if messages %}
       {% for message in messages %}
         <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="alert">{{ message }}</div>

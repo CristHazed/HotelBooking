@@ -432,6 +432,14 @@ details.inclusions[open] summary {
 }
 
 /* Shared landing page navigation and footer used by every booking page. */
+.booking-flow-main {
+  max-width: none;
+  padding: 0;
+}
+.booking-flow-main > .alert {
+  width: min(100% - 48px, 1180px);
+  margin: 14px auto;
+}
 .shared-landing-header {
   position: relative;
   z-index: 1001;
@@ -485,7 +493,30 @@ details.inclusions[open] summary {
   .shared-landing-header .navbar { justify-content:center; }
   .shared-landing-header .brand-logo { width:auto; height:48px; max-width:64px; }
   .shared-landing-header .brand-name { display:none; }
-  .shared-landing-header .nav-links { display:none; }
+  .shared-landing-header .menu-toggle {
+    position:absolute;
+    left:14px;
+    display:inline-block;
+    border-color:rgba(221,189,82,.55);
+    color:#f4efe6;
+    background:transparent;
+  }
+  .shared-landing-header .nav-links {
+    position:absolute;
+    top:70px;
+    right:0;
+    left:0;
+    z-index:1002;
+    display:none;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:14px;
+    margin:0;
+    padding:18px 24px;
+    border-bottom:1px solid rgba(221,189,82,.55);
+    background:#101a14;
+  }
+  .shared-landing-header .nav-links.is-open { display:flex; }
   .shared-landing-footer { padding:48px 24px 24px; }
 }
 
