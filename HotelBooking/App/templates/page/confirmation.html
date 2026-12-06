@@ -5,6 +5,17 @@
 
 {% block content %}
 <style>
+  body:has(.confirmation-page) > main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has(.confirmation-page) > .shared-landing-footer {
+    display: none;
+  }
+
   :root {
     --forest: #062f24;
     --forest-light: #104936;
@@ -14,8 +25,10 @@
   }
 
   .confirmation-page {
-    min-height: calc(100vh - 72px);
-    padding: clamp(2rem, 6vw, 5rem) 1rem;
+    min-height: calc(100dvh - 76px);
+    display: flex;
+    align-items: center;
+    padding: clamp(.75rem, 2vh, 1.5rem) 1rem;
     color: var(--cream);
     background:
       radial-gradient(ellipse at 50% 0%, rgb(215 181 47 / 13%), transparent 45%),
@@ -23,14 +36,14 @@
   }
 
   .confirmation-wrap {
-    width: min(100%, 850px);
+    width: min(100%, 960px);
     margin-inline: auto;
   }
 
   .confirmation-card {
     position: relative;
     overflow: hidden;
-    padding: clamp(1.5rem, 5vw, 3.5rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
     border: 1px solid rgb(215 181 47 / 55%);
     background: linear-gradient(145deg, rgb(16 73 54 / 94%), rgb(4 40 30 / 97%));
     box-shadow: 0 24px 80px rgb(0 0 0 / 30%);
@@ -64,14 +77,14 @@
 
   .confirmation-mark {
     display: grid;
-    width: 76px;
-    height: 76px;
-    margin: 0 auto 1.5rem;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto .6rem;
     place-items: center;
     border: 1px solid var(--gold);
     border-radius: 50%;
     color: var(--gold);
-    font-size: 2.25rem;
+    font-size: 1.7rem;
     animation: arrive 650ms ease-out both;
   }
 
@@ -102,17 +115,17 @@
 
   .confirmation-intro {
     max-width: 560px;
-    margin: 1.25rem auto 2rem;
+    margin: .5rem auto .8rem;
     color: var(--muted);
-    line-height: 1.7;
+    line-height: 1.45;
     text-align: center;
   }
 
   .confirmation-number {
     width: fit-content;
     max-width: 100%;
-    margin: 0 auto 2rem;
-    padding: 0.8rem 1.25rem;
+    margin: 0 auto .8rem;
+    padding: .5rem 1rem;
     border: 1px solid rgb(215 181 47 / 35%);
     background: rgb(0 0 0 / 12%);
     text-align: center;
@@ -138,14 +151,14 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
-    margin-top: 2rem;
+    margin-top: .8rem;
     border: 1px solid rgb(215 181 47 / 30%);
     background: rgb(215 181 47 / 30%);
   }
 
   .summary-item {
     min-width: 0;
-    padding: 1.1rem 1.25rem;
+    padding: .65rem .9rem;
     background: #073326;
   }
 
@@ -166,7 +179,7 @@
   .summary-value {
     color: var(--cream);
     font-size: 0.98rem;
-    line-height: 1.5;
+    line-height: 1.3;
     overflow-wrap: anywhere;
   }
 
@@ -177,10 +190,10 @@
   }
 
   .confirmation-note {
-    margin: 1.5rem 0 0;
+    margin: .75rem 0 0;
     color: var(--muted);
     font-size: 0.88rem;
-    line-height: 1.65;
+    line-height: 1.4;
     text-align: center;
   }
 
@@ -189,15 +202,15 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin-top: .85rem;
   }
 
   .confirmation-button {
     display: inline-flex;
-    min-height: 48px;
+    min-height: 40px;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.25rem;
+    padding: .55rem 1rem;
     border: 1px solid var(--gold);
     background: var(--gold);
     color: #10261b;
@@ -232,14 +245,6 @@
 
     .confirmation-card {
       padding: 2rem 1rem;
-    }
-
-    .stay-summary {
-      grid-template-columns: 1fr;
-    }
-
-    .summary-item--wide {
-      grid-column: auto;
     }
 
     .confirmation-actions {

@@ -144,6 +144,33 @@
     font: inherit;
   }
 
+  .experiences-skip {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(221, 189, 82, .7);
+    padding: 0 16px;
+    color: var(--gold-light);
+    background: rgba(3, 30, 21, .55);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s ease, background .2s ease;
+  }
+
+  .experiences-skip:hover {
+    color: var(--forest-deep);
+    background: var(--gold);
+  }
+
+  .experiences-heading__tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .experiences-search::placeholder {
     color: #a9b7aa;
   }
@@ -650,6 +677,11 @@
       width: 100%;
     }
 
+    .experiences-heading__tools {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
     .experiences-toolbar {
       align-items: flex-start;
       flex-direction: column;
@@ -723,13 +755,16 @@
           </p>
         </div>
 
-        <label>
-          <span class="visually-hidden">Search experiences</span>
-          <input class="experiences-search"
-                 type="search"
-                 id="experienceSearch"
-                 placeholder="Search experiences">
-        </label>
+        <div class="experiences-heading__tools">
+          <label>
+            <span class="visually-hidden">Search experiences</span>
+            <input class="experiences-search"
+                   type="search"
+                   id="experienceSearch"
+                   placeholder="Search experiences">
+          </label>
+          <a class="experiences-skip" href="{% url 'user_info' %}?skip_itinerary=1">Skip itinerary →</a>
+        </div>
       </div>
 
       <div class="experiences-toolbar">

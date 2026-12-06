@@ -21,7 +21,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.contrib.admin.views.decorators import staff_member_required
 from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
-from django.db.models import Count
+from django.db.models import Count, Min
 from collections import defaultdict
 from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
 
@@ -79,10 +79,14 @@ def room_detail(request, room_type, capacity):
         ).order_by("id")
     )
 
+    extra_guest_count = sample_room.get_recommended_extra_guest()
+
     context = {
         "room_type": room_type,
         "class_label": room_type_labels[room_type],
         "capacity": capacity,
+        "extra_guest_count": extra_guest_count,
+        "maximum_guest_count": capacity + extra_guest_count,
         "available_count": matching_rooms.count(),
         "sample_room": sample_room,
         "gallery_images": gallery_images,
@@ -140,7 +144,6 @@ def login_view(request):
         {"form": form, "next_url": next_url},
     )
 # Log In required Templates
-@login_required
 def homepage(request):
     available_rooms = Room.objects.filter(is_available=True)
     room_type_labels = dict(Room.ROOM_TYPES)
@@ -156,11 +159,11 @@ def homepage(request):
                 "count": count,
             })
 
-    # Group cards strictly by class (room_type) and capacity
+    # Group cards by class (room_type) and capacity
     grouped_rooms_qs = (
         available_rooms
         .values("room_type", "capacity")
-        .annotate(available_count=Count("id"))
+        .annotate(available_count=Count("id"), min_price=Min("price_per_night"))
         .order_by("room_type", "capacity")
     )
 
@@ -173,6 +176,7 @@ def homepage(request):
             "room_type": item["room_type"],
             "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
             "capacity": item["capacity"],
+            "min_price": item["min_price"],
             "available_count": item["available_count"],
             "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
         }
@@ -217,6 +221,7 @@ def booking_auth_required(request):
         "page/user_auth.html",
         {"next_url": next_url},
     )
+
 
 @login_required(login_url="booking_auth_required")
 def payment(request):
@@ -313,7 +318,6 @@ def create_booking_view(request):
         if form.is_valid():
             booking = form.save(commit=False)
             venue = booking.venue
-            
 
     form = BookingForm(request.POST)
     form.fields["venue"].queryset = Room.objects.filter(is_available=True)
@@ -350,9 +354,13 @@ def booking_user_info(request):
         messages.error(request, "Choose a room before entering guest details.")
         return redirect("homepage")
 
-    # The packs page adds selected IDs as ?itineraries=1&itineraries=2
+    # The packs page adds selected IDs as ?itineraries=1&itineraries=2.
+    # Skipping experiences clears any IDs carried over from the room form.
     itinerary_ids = request.GET.getlist("itineraries")
-    if itinerary_ids:
+    if request.GET.get("skip_itinerary") == "1":
+        draft["itinerary_ids"] = []
+        request.session["booking_draft"] = draft
+    elif itinerary_ids:
         draft["itinerary_ids"] = itinerary_ids
         request.session["booking_draft"] = draft
 
