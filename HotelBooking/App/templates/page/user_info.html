@@ -546,12 +546,20 @@
               {% endif %}
             </span>
           </div>
+          <div class="guest-summary__row">
+            <span>Included guests</span>
+            <span>{{ included_guest_count }}</span>
+          </div>
+          <div class="guest-summary__row">
+            <span>Extra guest fee ({{ extra_guest_count }} extra guest{% if extra_guest_count != 1 %}s{% endif %})</span>
+            <span>₱{{ extra_guest_fee }}</span>
+          </div>
 
           <p class="guest-summary__section-label">Experiences selected</p>
           {% for itinerary in selected_itineraries %}
             <div class="guest-summary__row">
-              <span>{{ itinerary.pack_name }}</span>
-              <span>₱{{ itinerary.price }}</span>
+              <span>{{ itinerary.pack_name }} · {{ itinerary.selected_participants }} participant{% if itinerary.selected_participants != 1 %}s{% endif %}</span>
+              <span>₱{{ itinerary.calculated_total }}</span>
             </div>
           {% empty %}
             <div class="guest-summary__row">

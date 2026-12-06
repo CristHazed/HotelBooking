@@ -31,6 +31,32 @@ from django.utils import timezone                                           # Ha
 
 # Create your views here.
 
+def _selected_itinerary_items(itineraries, participant_counts=None):
+    participant_counts = participant_counts or {}
+    selections = []
+    for itinerary in itineraries:
+        try:
+            participants = max(1, int(participant_counts.get(str(itinerary.pk), 1)))
+        except (TypeError, ValueError):
+            participants = 1
+        itinerary.selected_participants = participants
+        itinerary.calculated_total = itinerary.calculate_cost_for(participants)
+        selections.append(itinerary)
+    return selections
+
+def _itinerary_participants_from_query(raw_values, itinerary_ids):
+    allowed_ids = {str(item_id) for item_id in itinerary_ids}
+    participants = {item_id: 1 for item_id in allowed_ids}
+    for raw_value in raw_values:
+        item_id, separator, raw_count = raw_value.partition(":")
+        if not separator or item_id not in allowed_ids:
+            continue
+        try:
+            participants[item_id] = max(1, int(raw_count))
+        except (TypeError, ValueError):
+            continue
+    return participants
+
 # Landing Page Template
 def landing_page(request):
     available_rooms = Room.objects.filter(is_available=True)
@@ -247,21 +273,23 @@ def payment(request):
             checkin = datetime.fromisoformat(draft["booking_date"])
             checkout = datetime.fromisoformat(draft["checkout_date"])
 
-            itineraries = list(
-                Itinerarie.objects.filter(
-                    pk__in=draft.get("itinerary_ids", [])
-                )
+            itineraries = _selected_itinerary_items(
+                Itinerarie.objects.filter(pk__in=draft.get("itinerary_ids", [])),
+                draft.get("itinerary_participants", {}),
             )
 
             nights = max((checkout.date() - checkin.date()).days, 1)
             room_total_with_extra = room.calculate_rate(nights, guest_count)
-            itinerary_subtotal = sum(item.price for item in itineraries)
+            itinerary_subtotal = sum(item.calculated_total for item in itineraries)
             total = room_total_with_extra + itinerary_subtotal
 
             booking = Booking.objects.create(
                 user=request.user,
                 venue=room,
                 guest_count=guest_count,
+                itinerary_participants={
+                    str(item.pk): item.selected_participants for item in itineraries
+                },
                 booking_date=checkin,
                 checkout_date=checkout,
                 status="Confirmed",
@@ -287,16 +315,19 @@ def payment(request):
 
     checkin = datetime.fromisoformat(draft["booking_date"])
     checkout = datetime.fromisoformat(draft["checkout_date"])
-    selected_itineraries = Itinerarie.objects.filter(
-        pk__in=draft.get("itinerary_ids", [])
+    selected_itineraries = _selected_itinerary_items(
+        Itinerarie.objects.filter(pk__in=draft.get("itinerary_ids", [])),
+        draft.get("itinerary_participants", {}),
     )
 
     nights = max((checkout.date() - checkin.date()).days, 1)
     room_subtotal = room.price_per_night * nights
     room_total_with_extra = room.calculate_rate(nights, guest_count)
     extra_guest_fee = room_total_with_extra - room_subtotal
-    itinerary_subtotal = sum(item.price for item in selected_itineraries)
-    estimated_total = room_subtotal + itinerary_subtotal
+    extra_guest_count = max(guest_count - room.capacity, 0)
+    included_guest_count = min(guest_count, room.capacity)
+    itinerary_subtotal = sum(item.calculated_total for item in selected_itineraries)
+    estimated_total = room_total_with_extra + itinerary_subtotal
 
     booking_summary = SimpleNamespace(
         venue=room,
@@ -311,6 +342,8 @@ def payment(request):
         "selected_itineraries": selected_itineraries,
         "room_subtotal": room_subtotal,
         "extra_guest_fee": extra_guest_fee,
+        "extra_guest_count": extra_guest_count,
+        "included_guest_count": included_guest_count,
         "itinerary_subtotal": itinerary_subtotal,
         "estimated_total": estimated_total,
         "guest": guest,
@@ -365,9 +398,13 @@ def booking_user_info(request):
     itinerary_ids = request.GET.getlist("itineraries")
     if request.GET.get("skip_itinerary") == "1":
         draft["itinerary_ids"] = []
+        draft["itinerary_participants"] = {}
         request.session["booking_draft"] = draft
     elif itinerary_ids:
         draft["itinerary_ids"] = itinerary_ids
+        draft["itinerary_participants"] = _itinerary_participants_from_query(
+            request.GET.getlist("itinerary_participants"), itinerary_ids
+        )
         request.session["booking_draft"] = draft
 
     room = get_object_or_404(
@@ -379,14 +416,20 @@ def booking_user_info(request):
     checkin = datetime.fromisoformat(draft["booking_date"])
     checkout = datetime.fromisoformat(draft["checkout_date"])
 
-    selected_itineraries = Itinerarie.objects.filter(
-        pk__in=draft.get("itinerary_ids", [])
+    selected_itineraries = _selected_itinerary_items(
+        Itinerarie.objects.filter(pk__in=draft.get("itinerary_ids", [])),
+        draft.get("itinerary_participants", {}),
     )
 
     nights = max((checkout.date() - checkin.date()).days, 1)
     room_subtotal = room.price_per_night * nights
-    itinerary_subtotal = sum(pack.price for pack in selected_itineraries)
-    estimated_total = room_subtotal + itinerary_subtotal
+    guest_count = int(draft.get("guest_count", 1))
+    room_total_with_extra = room.calculate_rate(nights, guest_count)
+    extra_guest_fee = room_total_with_extra - room_subtotal
+    extra_guest_count = max(guest_count - room.capacity, 0)
+    included_guest_count = min(guest_count, room.capacity)
+    itinerary_subtotal = sum(pack.calculated_total for pack in selected_itineraries)
+    estimated_total = room_total_with_extra + itinerary_subtotal
 
     booking_summary = SimpleNamespace(
         venue=room,
@@ -411,9 +454,12 @@ def booking_user_info(request):
         "booking": booking_summary,
         "selected_itineraries": selected_itineraries,
         "room_subtotal": room_subtotal,
+        "extra_guest_fee": extra_guest_fee,
+        "extra_guest_count": extra_guest_count,
+        "included_guest_count": included_guest_count,
         "itinerary_subtotal": itinerary_subtotal,
         "estimated_total": estimated_total,
-        "guest_count": draft.get("guest_count", "1"),
+        "guest_count": guest_count,
     })
 
 def user_auth_before_book(request):
@@ -427,22 +473,46 @@ def booking_success_view(request, reservation_number):
         reservation_number=reservation_number,
         user=request.user,
     )
+    selected_itineraries = _selected_itinerary_items(
+        booking.itineraries.all(), booking.itinerary_participants
+    )
 
     nights = max(
         (booking.checkout_date.date() - booking.booking_date.date()).days,
         1,
     )
     room_subtotal = booking.venue.price_per_night * nights
+    extra_guest_fee = booking.venue.calculate_rate(nights, booking.guest_count) - room_subtotal
+    extra_guest_count = max(booking.guest_count - booking.venue.capacity, 0)
+    included_guest_count = min(booking.guest_count, booking.venue.capacity)
 
     return render(request, "page/confirmation.html", {
         "booking": booking,
         "room_subtotal": room_subtotal,
+        "extra_guest_fee": extra_guest_fee,
+        "extra_guest_count": extra_guest_count,
+        "included_guest_count": included_guest_count,
+        "selected_itineraries": selected_itineraries,
     })
 
 # My Bookings Template
 @login_required
 def my_bookings_view(request):
     user_bookings = Booking.objects.filter(user=request.user)
+    for booking in user_bookings:
+        nights = max(
+            (booking.checkout_date.date() - booking.booking_date.date()).days,
+            1,
+        )
+        room_subtotal = booking.venue.price_per_night * nights
+        booking.extra_guest_fee = (
+            booking.venue.calculate_rate(nights, booking.guest_count) - room_subtotal
+        )
+        booking.extra_guest_count = max(booking.guest_count - booking.venue.capacity, 0)
+        booking.included_guest_count = min(booking.guest_count, booking.venue.capacity)
+        booking.selected_itineraries = _selected_itinerary_items(
+            booking.itineraries.all(), booking.itinerary_participants
+        )
 
     context = {
         'recent_bookings': user_bookings,
@@ -463,10 +533,18 @@ def receipt(request, reservation_number):
         1,
     )
     room_subtotal = booking.venue.price_per_night * nights
+    extra_guest_fee = booking.venue.calculate_rate(nights, booking.guest_count) - room_subtotal
+    extra_guest_count = max(booking.guest_count - booking.venue.capacity, 0)
+    selected_itineraries = _selected_itinerary_items(
+        booking.itineraries.all(), booking.itinerary_participants
+    )
 
     return render(request, "page/receipt.html", {
         "booking": booking,
         "room_subtotal": room_subtotal,
+        "extra_guest_fee": extra_guest_fee,
+        "extra_guest_count": extra_guest_count,
+        "selected_itineraries": selected_itineraries,
     })
 
 

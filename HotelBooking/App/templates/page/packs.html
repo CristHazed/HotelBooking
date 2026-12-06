@@ -366,6 +366,14 @@
     font-size: .72rem;
   }
 
+  .experience-card__calculated-total {
+    display: block;
+    margin-top: 7px;
+    color: #d8e2d7;
+    font-size: .72rem;
+    line-height: 1.35;
+  }
+
   .experience-card__price strong {
     display: block;
     margin-top: 2px;
@@ -374,6 +382,10 @@
   }
 
   .experience-card__flip {
+    flex: 0 0 auto;
+    align-self: flex-end;
+    margin-left: auto;
+    white-space: nowrap;
     border: 0;
     padding: 8px 0 8px 8px;
     color: var(--gold-light);
@@ -784,7 +796,9 @@
           <article class="experience-card"
                    data-category="{{ pack.pack_category|lower }}"
                    data-name="{{ pack.pack_name|lower }} {{ pack.summary|lower }}"
-                   data-pack-id="{{ pack.pk }}">
+                   data-pack-id="{{ pack.pk }}"
+                   data-price="{{ pack.price }}"
+                   data-price-note="{{ pack.price_note|lower }}">
             <div class="experience-card__inner">
               <div class="experience-card__face experience-card__front">
                 <div class="experience-card__image">
@@ -803,6 +817,7 @@
                       From
                       <strong>₱{{ pack.price }}</strong>
                       {{ pack.get_price_note_display|default:pack.price_note }}
+                      <span class="experience-card__calculated-total" aria-live="polite"></span>
                     </p>
                     <button class="experience-card__flip"
                             type="button"
@@ -886,8 +901,19 @@
     const selectionBar = document.getElementById("experienceSelection");
     const selectedCount = document.getElementById("selectedExperienceCount");
     const continueLink = document.getElementById("continueToGuest");
-    const selected = new Set();
+    const selected = new Map();
     let activeCategory = "all";
+    function updateContinueLink() {
+      const url = new URL(continueLink.href, window.location.origin);
+      url.searchParams.delete("itineraries");
+      url.searchParams.delete("itinerary_participants");
+      selected.forEach((participants, packId) => {
+        url.searchParams.append("itineraries", packId);
+        url.searchParams.append("itinerary_participants", packId + ":" + participants);
+      });
+      continueLink.href = url.toString();
+    }
+
     function updateCards() {
       const query = search.value.trim().toLowerCase();
       let visible = 0;
@@ -921,6 +947,21 @@
       const flipButton = card.querySelector(".experience-card__flip");
       const selectButton = card.querySelector(".experience-card__select");
       const id = card.dataset.packId;
+      const participantInput = card.querySelector(".experience-card__participants");
+      const calculatedTotal = card.querySelector(".experience-card__calculated-total");
+      const unitPrice = Number(card.dataset.price) || 0;
+
+      const updateCalculatedTotal = () => {
+        const participants = Math.max(1, Number.parseInt(participantInput.value, 10) || 1);
+        participantInput.value = participants;
+        const isGroup = card.dataset.priceNote === "per group";
+        const total = unitPrice * (isGroup ? Math.ceil(participants / 6) : participants);
+        calculatedTotal.textContent = "Estimated for " + participants + " participant" + (participants === 1 ? "" : "s") + ": ₱" + total;
+        if (selected.has(id)) selected.set(id, participants);
+        updateContinueLink();
+      };
+      participantInput.addEventListener("input", updateCalculatedTotal);
+      updateCalculatedTotal();
 
       card.addEventListener("click", (event) => {
   const control = event.target.closest(
@@ -941,7 +982,7 @@
           selectButton.classList.remove("is-selected");
           selectButton.innerHTML = '<span aria-hidden="true">＋</span> Add to stay';
         } else {
-          selected.add(id);
+          selected.set(id, Math.max(1, Number.parseInt(participantInput.value, 10) || 1));
           selectButton.classList.add("is-selected");
           selectButton.innerHTML = '<span aria-hidden="true">✓</span> Added';
         }
@@ -949,10 +990,7 @@
         selectedCount.textContent = selected.size;
         selectionBar.hidden = selected.size === 0;
 
-        const url = new URL(continueLink.href, window.location.origin);
-        url.searchParams.delete("itineraries");
-        selected.forEach((packId) => url.searchParams.append("itineraries", packId));
-        continueLink.href = url.toString();
+        updateContinueLink();
       });
     });
   })();
