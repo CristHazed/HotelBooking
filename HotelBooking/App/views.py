@@ -21,9 +21,13 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.contrib.admin.views.decorators import staff_member_required
 from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
-from django.db.models import Count
+from django.db.models import Count, Min
 from collections import defaultdict
 from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
+
+from django.db.models import Q                                              # Allow for complex queries with OR conditions
+from django.utils.dateparse import parse_date                               # Parse date strings into Python date objects
+from django.utils import timezone                                           # Handle timezone-aware datetime objects
 
 # Create your views here.
 
@@ -51,57 +55,6 @@ def landing_page(request):
         "room_groups": room_groups,
     })
 
-def homepage(request):
-    available_rooms = Room.objects.filter(is_available=True)
-    room_type_labels = dict(Room.ROOM_TYPES)
-
-    # Sidebar counts by room_type
-    room_groups = []
-    for room_type, label in Room.ROOM_TYPES:
-        count = available_rooms.filter(room_type=room_type).count()
-        if count:
-            room_groups.append({
-                "value": room_type,
-                "label": label,
-                "count": count,
-            })
-
-    # Group cards strictly by class (room_type) and capacity
-    grouped_rooms_qs = (
-        available_rooms
-        .values("room_type", "capacity")
-        .annotate(available_count=Count("id"))
-        .order_by("room_type", "capacity")
-    )
-
-    variant_images_by_key = defaultdict(list)
-    for variant_img in RoomVariantImage.objects.order_by("room_type", "capacity", "id"):
-        variant_images_by_key[(variant_img.room_type, variant_img.capacity)].append(variant_img)
-
-    rooms = [
-        {
-            "room_type": item["room_type"],
-            "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
-            "capacity": item["capacity"],
-            "available_count": item["available_count"],
-            "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
-        }
-        for item in grouped_rooms_qs
-    ]
-
-    booking_form = BookingForm()
-    booking_form.fields["venue"].queryset = (
-        available_rooms.order_by("room_type", "name")
-    )
-
-    return render(request, "page/home.html", {
-        "booking_form": booking_form,
-        "room_groups": room_groups,
-        "available_rooms_count": available_rooms.count(),
-        "rooms": rooms,
-    })
-
-
 def room_detail(request, room_type, capacity):
     room_type_labels = dict(Room.ROOM_TYPES)
     if room_type not in room_type_labels:
@@ -126,10 +79,14 @@ def room_detail(request, room_type, capacity):
         ).order_by("id")
     )
 
+    extra_guest_count = sample_room.get_recommended_extra_guest()
+
     context = {
         "room_type": room_type,
         "class_label": room_type_labels[room_type],
         "capacity": capacity,
+        "extra_guest_count": extra_guest_count,
+        "maximum_guest_count": capacity + extra_guest_count,
         "available_count": matching_rooms.count(),
         "sample_room": sample_room,
         "gallery_images": gallery_images,
@@ -187,42 +144,57 @@ def login_view(request):
         {"form": form, "next_url": next_url},
     )
 # Log In required Templates
-@login_required
-def profile(request):
-    profile = UserProfile.objects.filter(user=request.user).first()
+def homepage(request):
+    available_rooms = Room.objects.filter(is_available=True)
+    room_type_labels = dict(Room.ROOM_TYPES)
 
-    bookings = (
-        Booking.objects
-        .filter(user=request.user)
-        .select_related("venue")
-        .order_by("-created_at")
+    # Sidebar counts by room_type
+    room_groups = []
+    for room_type, label in Room.ROOM_TYPES:
+        count = available_rooms.filter(room_type=room_type).count()
+        if count:
+            room_groups.append({
+                "value": room_type,
+                "label": label,
+                "count": count,
+            })
+
+    # Group cards by class (room_type) and capacity
+    grouped_rooms_qs = (
+        available_rooms
+        .values("room_type", "capacity")
+        .annotate(available_count=Count("id"), min_price=Min("price_per_night"))
+        .order_by("room_type", "capacity")
     )
 
-    type_counts = (
-        Room.objects
-        .filter(is_available=True)
-        .values("room_type")
-        .annotate(count=Count("id"))
-        .order_by("room_type")
-    )
-    type_labels = dict(Room.ROOM_TYPES)
+    variant_images_by_key = defaultdict(list)
+    for variant_img in RoomVariantImage.objects.order_by("room_type", "capacity", "id"):
+        variant_images_by_key[(variant_img.room_type, variant_img.capacity)].append(variant_img)
 
-    room_type_summary = [
+    rooms = [
         {
-            "label": type_labels.get(row["room_type"], row["room_type"]),
-            "count": row["count"],
+            "room_type": item["room_type"],
+            "class_label": room_type_labels.get(item["room_type"], item["room_type"]),
+            "capacity": item["capacity"],
+            "min_price": item["min_price"],
+            "available_count": item["available_count"],
+            "gallery_images": variant_images_by_key.get((item["room_type"], item["capacity"]), []),
         }
-        for row in type_counts
+        for item in grouped_rooms_qs
     ]
 
-    context = {
-        "profile": profile,
-        "recent_bookings": bookings[:5],
-        "booking_count": bookings.count(),
-        "available_room_count": Room.objects.filter(is_available=True).count(),
-        "room_type_summary": room_type_summary,
-    }
-    return render(request, "page/profile.html", context)
+    booking_form = BookingForm()
+    booking_form.fields["venue"].queryset = (
+        available_rooms.order_by("room_type", "name")
+    )
+
+    return render(request, "page/home.html", {
+        "booking_form": booking_form,
+        "room_groups": room_groups,
+        "available_rooms_count": available_rooms.count(),
+        "rooms": rooms,
+    })
+
 
 def _safe_next_url(request, fallback_name="user_info"):
     """Return a same-site next URL or fall back to a named route."""
@@ -249,6 +221,7 @@ def booking_auth_required(request):
         "page/user_auth.html",
         {"next_url": next_url},
     )
+
 
 @login_required(login_url="booking_auth_required")
 def payment(request):
@@ -340,8 +313,11 @@ def payment(request):
     })
 
 def create_booking_view(request):
-    if request.method != "POST":
-        return redirect("homepage")
+    if request.method == 'POST':
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            booking = form.save(commit=False)
+            venue = booking.venue
 
     form = BookingForm(request.POST)
     form.fields["venue"].queryset = Room.objects.filter(is_available=True)
@@ -378,9 +354,13 @@ def booking_user_info(request):
         messages.error(request, "Choose a room before entering guest details.")
         return redirect("homepage")
 
-    # The packs page adds selected IDs as ?itineraries=1&itineraries=2
+    # The packs page adds selected IDs as ?itineraries=1&itineraries=2.
+    # Skipping experiences clears any IDs carried over from the room form.
     itinerary_ids = request.GET.getlist("itineraries")
-    if itinerary_ids:
+    if request.GET.get("skip_itinerary") == "1":
+        draft["itinerary_ids"] = []
+        request.session["booking_draft"] = draft
+    elif itinerary_ids:
         draft["itinerary_ids"] = itinerary_ids
         request.session["booking_draft"] = draft
 
@@ -533,3 +513,123 @@ def verify_reservation_view(request):
         booking = Booking.objects.filter(reservation_number__iexact=query).first()
     
     return render(request, 'page/verify_reservation.html', {'booking': booking, 'query': query})
+
+def search_rooms(request):
+    query = request.GET.get("search", "").strip()
+    room_type = request.GET.get("room_type", "")
+    guests = request.GET.get("guests", "")
+    check_in = request.GET.get("check_in", "")
+    check_out = request.GET.get("check_out", "")
+    
+    
+    
+    rooms = Room.objects.all()
+    errors = []
+    
+    # 1. Keyword Search
+    if query:
+        rooms = rooms.filter(
+            Q(name__icontains=query) | Q(room_type__icontains=query)
+        )
+    
+    # 2. Room Type Filter
+    if room_type:
+        rooms = rooms.filter(room_type=room_type)
+    
+    # 3. Guest Capacity Filter    
+    if guests:
+        try:
+            guest_count = int(guests)
+            
+            if guest_count < 1:
+                errors.append("Number of guests must be greater than 1.")
+            else:
+                rooms = rooms.filter(capacity__gte=guest_count)
+        except ValueError:
+            errors.append("Invalid number of guests.")
+            
+    # 4. Date Availability Filter
+    if check_in or check_out:
+        
+        start_date = parse_date(check_in)
+        end_date = parse_date(check_out)
+        
+        if not start_date or not end_date:
+            errors.append("Invalid check-in or check-out date format.")
+        elif start_date >= end_date:
+            errors.append("Check-out date must be after check-in date.")
+        elif start_date < timezone.localdate():
+            errors.append("Check-in date cannot be in the past.")
+        else:
+            # Find rooms with overlapping active bookings
+            occupied_rooms = Booking.objects.filter(
+                booking_date__date__lt=end_date,
+                checkout__date__date__gt=start_date,
+            ).exclude(status="Cancelled").values_list("venue_id", flat=True)
+            
+            # Exclude occupied rooms from the available rooms
+            rooms = rooms.exclude(id__in=occupied_rooms)
+    else:
+        # Without selected dates, show currently available rooms
+        rooms = rooms.filter(is_available=True)
+    
+    # 5. Room Type Grouping for Display
+    room_groups = [
+        {
+            "value": value,
+            "label": label,
+            "count": Room.objects.filter(room_type=value, is_available=True).count(),
+        }
+        for value, label in Room.ROOM_TYPES
+    ]
+    
+    # 6. Context
+    context = {
+        "available_rooms": rooms,
+        "room_groups": room_groups,
+        "search_query": query,
+        "selected_type": room_type,
+        "guests": guests,
+        "check_in": check_in,
+        "check_out": check_out,
+        "errors": errors,
+    }
+    
+    return render(request, "page/search_results.html", context)
+
+@login_required
+def profile(request):
+    profile = UserProfile.objects.filter(user=request.user).first()
+
+    bookings = (
+        Booking.objects
+        .filter(user=request.user)
+        .select_related("venue")
+        .order_by("-created_at")
+    )
+
+    type_counts = (
+        Room.objects
+        .filter(is_available=True)
+        .values("room_type")
+        .annotate(count=Count("id"))
+        .order_by("room_type")
+    )
+    type_labels = dict(Room.ROOM_TYPES)
+
+    room_type_summary = [
+        {
+            "label": type_labels.get(row["room_type"], row["room_type"]),
+            "count": row["count"],
+        }
+        for row in type_counts
+    ]
+
+    context = {
+        "profile": profile,
+        "recent_bookings": bookings[:5],
+        "booking_count": bookings.count(),
+        "available_room_count": Room.objects.filter(is_available=True).count(),
+        "room_type_summary": room_type_summary,
+    }
+    return render(request, "page/profile.html", context)
