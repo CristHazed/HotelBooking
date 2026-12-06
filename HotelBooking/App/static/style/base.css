@@ -1,16 +1,6 @@
 /* Lushiux Hotel: global styles. Every page extends base.html, which loads this. */
 
 :root {
-
-  --forest: #082e22;
-  --forest-dark: #041d16;
-  --forest-mid: #104633;
-  --gold: #d8b83f;
-  --gold-light: #f0dc91;
-  --cream: #f5f1e5;
-  --ink: #17231c;
-  --muted: #718076;
-  --line: #e4e7df;
   --sage: #D9E3CD;     /* page background */
   --forest: #1D2B22;   /* text, hero */
   --green: #3A4A2F;    /* buttons, links */
@@ -190,7 +180,7 @@ a {
 /* ---------- BUTTONS ---------- */
 .btn {
   display: inline-block;
-  padding: 7px 14px;
+  padding: 11px 22px;
   border-radius: 8px;
   border: 1px solid var(--green);
   font: 600 0.95rem var(--font-body);
@@ -442,14 +432,6 @@ details.inclusions[open] summary {
 }
 
 /* Shared landing page navigation and footer used by every booking page. */
-.booking-flow-main {
-  max-width: none;
-  padding: 0;
-}
-.booking-flow-main > .alert {
-  width: min(100% - 48px, 1180px);
-  margin: 14px auto;
-}
 .shared-landing-header {
   position: relative;
   z-index: 1001;
@@ -503,30 +485,7 @@ details.inclusions[open] summary {
   .shared-landing-header .navbar { justify-content:center; }
   .shared-landing-header .brand-logo { width:auto; height:48px; max-width:64px; }
   .shared-landing-header .brand-name { display:none; }
-  .shared-landing-header .menu-toggle {
-    position:absolute;
-    left:14px;
-    display:inline-block;
-    border-color:rgba(221,189,82,.55);
-    color:#f4efe6;
-    background:transparent;
-  }
-  .shared-landing-header .nav-links {
-    position:absolute;
-    top:70px;
-    right:0;
-    left:0;
-    z-index:1002;
-    display:none;
-    flex-direction:column;
-    align-items:flex-start;
-    gap:14px;
-    margin:0;
-    padding:18px 24px;
-    border-bottom:1px solid rgba(221,189,82,.55);
-    background:#101a14;
-  }
-  .shared-landing-header .nav-links.is-open { display:flex; }
+  .shared-landing-header .nav-links { display:none; }
   .shared-landing-footer { padding:48px 24px 24px; }
 }
 
@@ -564,95 +523,8 @@ details.inclusions[open] summary {
   }
 }
 
-.avatar {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-/* Responsive safeguards shared by every page extending page/base.html. */
-img,
-video,
-svg {
-  max-width: 100%;
-}
-
-input,
-select,
-textarea,
-button {
-  max-width: 100%;
-}
-
-@media (max-width: 600px) {
-  main:not(.booking-flow-main) {
-    padding: 24px 16px 42px;
-  }
-
-  .booking-flow-main > .alert {
-    width: calc(100% - 32px);
-  }
-
-  .shared-landing-footer .footer-hours {
-    flex-wrap: wrap;
-    gap: 22px;
-  }
-
-  .shared-landing-footer .footer-info-block,
-  .shared-landing-footer .footer-info-block p,
-  .shared-landing-footer .footer-info-block a {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-}
-
-.header-profile {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.avatar {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--gold);
-  background: var(--forest);
-  color: var(--gold-light);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.1rem;
-}
-
-.user-chip {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.brand-mark, .avatar {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 50%;
-}
-
-.nav-item > span {
-  width: 20px;
-  color: var(--gold);
-  font-size: 1rem;
-  text-align: center;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  border-color: rgb(216 184 63 / 22%);
-  background: rgb(255 255 255 / 6%);
-  color: var(--cream);
 }

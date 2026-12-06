@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Italianno&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'style/base.css' %}?v=20261207-booking-gapfix">
+  <link rel="stylesheet" href="{% static 'style/base.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -20,33 +20,23 @@
         <img src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="Lushiux Hotel" class="brand-logo">
         <span class="brand-name">LUSHIUX HOTEL</span>
       </a>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Open menu">Menu</button>
-      <ul class="nav-links" id="siteNav">
+      <ul class="nav-links">
         <li><a href="{% url 'homepage' %}">Home</a></li>
+<<<<<<< HEAD
         <li><a href="{% url 'about' %}">About us</a></li>
         <li><a href="{% url 'homepage' %}#available-rooms">Suites</a></li>
+=======
+        <li><a href="{% url 'landing' %}#about">About us</a></li>
+        <li><a href="{% url 'landing' %}#suites">Suites</a></li>
+>>>>>>> 2cb6d09 (minor changes to extra guests and receipt sizing)
         <li><a href="{% url 'base' %}">Experiences</a></li>
-        <li><a href="{% url 'homepage' %}#contact">Contact us</a></li>
-        {% if request.user.is_authenticated %}
-        <li><a href="{% url 'my_bookings' %}">My bookings</a></li>
-        <div class="user-chip">
-          <a href="{% url 'profile' %}" class="avatar" aria-label="Open my profile" title="My profile">
-            {% if profile and profile.fullname %}
-              {{ profile.fullname|first|upper }}
-            {% else %}
-              {{ request.user.username|first|upper }}
-            {% endif %}
-          </a>
-        </div>
-        {% else %}
-        <li><a class='btn' href="{% url 'login' %}">Login</a></li>
-        <li><a class='btn' href="{% url 'signup' %}">Sign up</a></li>
-        {% endif %}
+        <li><a href="{% url 'landing' %}#contact">Contact us</a></li>
+        {% if request.user.is_authenticated %}<li><a href="{% url 'my_bookings' %}">My bookings</a></li>{% endif %}
       </ul>
     </nav>
   </header>
 
-  <main class="{% block main_class %}{% endblock %}">
+  <main>
     {% if messages %}
       {% for message in messages %}
         <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="alert">{{ message }}</div>
@@ -65,22 +55,22 @@
       <div class="footer-info">
         <div class="footer-info-block"><h3>ADDRESS</h3><p>Highland Canopy Ridge,<br>Cebu Mountains</p></div>
         <div class="footer-info-block"><h3>RESERVATIONS PHONE &amp; EMAIL</h3><p><a href="tel:+639123456789">+639123456789</a><br><a href="mailto:concierge@lushiuxhotel.com">concierge@lushiuxhotel.com</a></p></div>
-        <div class="footer-hours"><div class="footer-hour-item"><h3>CHECK-IN</h3><p>2:00 PM</p></div><div class="footer-hour-item"><h3>CHECK-OUT</h3><p>11:00 PM</p></div></div>
+        <div class="footer-hours"><div class="footer-hour-item"><h3>CHECK-IN</h3><p>3:00 PM</p></div><div class="footer-hour-item"><h3>CHECK-OUT</h3><p>12:00 PM</p></div></div>
       </div>
       <div class="footer-nav-col">
         <ul class="footer-links">
+<<<<<<< HEAD
           <li><a href="{% url 'homepage' %}">Home</a>
           </li><li><a href="{% url 'about' %}">About us</a></li>
           <li><a href="{% url 'homepage' %}#available-rooms">Suites</a></li>
           <li><a href="{% url 'base' %}">Experiences</a></li>
           <li><a href="{% url 'terms' %}">Terms of use</a></li>
           <li><a href="{% url 'homepage' %}" class="footer-book-link">Book now</a></li>
+=======
+          <li><a href="{% url 'homepage' %}">Home</a></li><li><a href="{% url 'landing' %}#about">About us</a></li><li><a href="{% url 'landing' %}#suites">Suites</a></li><li><a href="{% url 'base' %}">Experiences</a></li><li><a href="{% url 'homepage' %}" class="footer-book-link">Book now</a></li>
+>>>>>>> 2cb6d09 (minor changes to extra guests and receipt sizing)
         </ul>
-        <div class="footer-socials">
-          <a href="#facebook" aria-label="Lushiux Hotel Facebook">
-            <img src="{% static 'assets/Images/facebook-gold-icon.webp' %}" alt="Facebook"></a>
-            <a href="#instagram" aria-label="Lushiux Hotel Instagram"><img src="{% static 'assets/Images/instagram-gold-icon.webp' %}" alt="Instagram"></a>
-          </div>
+        <div class="footer-socials"><a href="#facebook" aria-label="Lushiux Hotel Facebook"><img src="{% static 'assets/Images/facebook-gold-icon.webp' %}" alt="Facebook"></a><a href="#instagram" aria-label="Lushiux Hotel Instagram"><img src="{% static 'assets/Images/instagram-gold-icon.webp' %}" alt="Instagram"></a></div>
       </div>
     </div>
     <div class="footer-bottom"><p>&copy; 2026 Lushiux Hotel. All rights reserved.</p></div>
