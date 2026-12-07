@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block title %}Canopy Experiences · Lushiux Hotel{% endblock %}
-{% block main_class %}booking-flow-main{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -290,6 +289,35 @@
     background-position: right center;
   }
 
+  .experience-card[data-pack-slug*="stargazing"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-stargazing.webp' %}");
+  }
+  .experience-card[data-pack-slug*="canopy"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-canopy.webp' %}");
+  }
+  .experience-card[data-pack-slug*="ridge"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-ridge-river.webp' %}");
+  }
+  .experience-card[data-pack-slug*="thermal"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-thermal-spa.webp' %}");
+  }
+  .experience-card[data-pack-slug*="hydro"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-hydro-spa.webp' %}");
+  }
+  .experience-card[data-pack-slug*="continental"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-continental-breakfast.webp' %}");
+  }
+  .experience-card[data-pack-slug*="buffet"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-breakfast-buffet.webp' %}");
+  }
+  .experience-card[data-pack-slug*="karaoke"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-karaoke.webp' %}");
+  }
+  .experience-card[data-pack-slug*="gaming"] .experience-card__image {
+    background-image: linear-gradient(135deg, rgba(7, 40, 29, .15), rgba(7, 40, 29, .55)), url("{% static 'assets/Images/exp-gaming-lounge.webp' %}");
+  }
+
+
   .experience-card__image::after {
     content: "";
     position: absolute;
@@ -366,14 +394,6 @@
     font-size: .72rem;
   }
 
-  .experience-card__calculated-total {
-    display: block;
-    margin-top: 7px;
-    color: #d8e2d7;
-    font-size: .72rem;
-    line-height: 1.35;
-  }
-
   .experience-card__price strong {
     display: block;
     margin-top: 2px;
@@ -382,10 +402,6 @@
   }
 
   .experience-card__flip {
-    flex: 0 0 auto;
-    align-self: flex-end;
-    margin-left: auto;
-    white-space: nowrap;
     border: 0;
     padding: 8px 0 8px 8px;
     color: var(--gold-light);
@@ -796,16 +812,14 @@
           <article class="experience-card"
                    data-category="{{ pack.pack_category|lower }}"
                    data-name="{{ pack.pack_name|lower }} {{ pack.summary|lower }}"
-                   data-pack-id="{{ pack.pk }}"
-                   data-price="{{ pack.price }}"
-                   data-price-note="{{ pack.price_note|lower }}">
+                   data-pack-slug="{{ pack.pack_name|lower }}"
+                   data-pack-id="{{ pack.pk }}">
             <div class="experience-card__inner">
               <div class="experience-card__face experience-card__front">
                 <div class="experience-card__image">
                   <span class="experience-card__category">
                     {{ pack.get_pack_category_display|default:pack.pack_category }}
                   </span>
-                  <span class="experience-card__image-mark" aria-hidden="true">✦</span>
                 </div>
 
                 <div class="experience-card__body">
@@ -817,7 +831,6 @@
                       From
                       <strong>₱{{ pack.price }}</strong>
                       {{ pack.get_price_note_display|default:pack.price_note }}
-                      <span class="experience-card__calculated-total" aria-live="polite"></span>
                     </p>
                     <button class="experience-card__flip"
                             type="button"
@@ -901,19 +914,8 @@
     const selectionBar = document.getElementById("experienceSelection");
     const selectedCount = document.getElementById("selectedExperienceCount");
     const continueLink = document.getElementById("continueToGuest");
-    const selected = new Map();
+    const selected = new Set();
     let activeCategory = "all";
-    function updateContinueLink() {
-      const url = new URL(continueLink.href, window.location.origin);
-      url.searchParams.delete("itineraries");
-      url.searchParams.delete("itinerary_participants");
-      selected.forEach((participants, packId) => {
-        url.searchParams.append("itineraries", packId);
-        url.searchParams.append("itinerary_participants", packId + ":" + participants);
-      });
-      continueLink.href = url.toString();
-    }
-
     function updateCards() {
       const query = search.value.trim().toLowerCase();
       let visible = 0;
@@ -947,21 +949,6 @@
       const flipButton = card.querySelector(".experience-card__flip");
       const selectButton = card.querySelector(".experience-card__select");
       const id = card.dataset.packId;
-      const participantInput = card.querySelector(".experience-card__participants");
-      const calculatedTotal = card.querySelector(".experience-card__calculated-total");
-      const unitPrice = Number(card.dataset.price) || 0;
-
-      const updateCalculatedTotal = () => {
-        const participants = Math.max(1, Number.parseInt(participantInput.value, 10) || 1);
-        participantInput.value = participants;
-        const isGroup = card.dataset.priceNote === "per group";
-        const total = unitPrice * (isGroup ? Math.ceil(participants / 6) : participants);
-        calculatedTotal.textContent = "Estimated for " + participants + " participant" + (participants === 1 ? "" : "s") + ": ₱" + total;
-        if (selected.has(id)) selected.set(id, participants);
-        updateContinueLink();
-      };
-      participantInput.addEventListener("input", updateCalculatedTotal);
-      updateCalculatedTotal();
 
       card.addEventListener("click", (event) => {
   const control = event.target.closest(
@@ -982,7 +969,7 @@
           selectButton.classList.remove("is-selected");
           selectButton.innerHTML = '<span aria-hidden="true">＋</span> Add to stay';
         } else {
-          selected.set(id, Math.max(1, Number.parseInt(participantInput.value, 10) || 1));
+          selected.add(id);
           selectButton.classList.add("is-selected");
           selectButton.innerHTML = '<span aria-hidden="true">✓</span> Added';
         }
@@ -990,7 +977,10 @@
         selectedCount.textContent = selected.size;
         selectionBar.hidden = selected.size === 0;
 
-        updateContinueLink();
+        const url = new URL(continueLink.href, window.location.origin);
+        url.searchParams.delete("itineraries");
+        selected.forEach((packId) => url.searchParams.append("itineraries", packId));
+        continueLink.href = url.toString();
       });
     });
   })();

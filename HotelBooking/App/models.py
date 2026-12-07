@@ -73,8 +73,7 @@ class Room(models.Model):
     def get_recommended_extra_guest(self):
         if not self.capacity or self.capacity < 1:
             return 0
-        return max(1, self.capacity // 3)
-
+        return self.capacity // 3
         
     def validate_extra_guest(self):
         if self.capacity is None or self.capacity < 1:
@@ -283,23 +282,24 @@ class Itinerarie(models.Model):
     price = models.IntegerField(default=0)
     summary = models.CharField(max_length=500, default='After-hours Observatory Deck and guided telescope')
     inclusions = models.JSONField(default=list, null=True, blank=True)
-    price_note = models.CharField(max_length=20, choices=PACKAGE, default='Per person')
+    price_note = models.CharField(max_length=20, choices=PACKAGE, default='per day')
     participants = models.IntegerField(default=0)
     itinerary_total = models.IntegerField(default=0)
 
-    def calculate_cost_for(self, participants):
-        if participants < 1:
-            raise InvalidParticipantsCount("An itinerary must have at least one participant.")
-        if self.price_note == 'Per group':
-            # One group price covers up to six participants; larger parties
-            # are charged for each additional group of up to six.
-            return self.price * math.ceil(participants / 6)
-        # Per-person pricing (also used for legacy values outside current choices).
-        return self.price * participants
-
     def calc_itinerary_cost(self):
-        self.itinerary_total = self.calculate_cost_for(self.participants)
-        return self.itinerary_total
+        if self.price_note == 'Person':
+            if self.participants < 0:
+                raise InvalidParticipantsCount
+            else: 
+                self.itinerary_total = self.price * self.participants
+        elif self.price_note == 'Group':
+            if self.participants > 0 and self.participants < 6:
+                self.itinerary_total = self.price
+            elif self.participants > 6:
+                self.itinerary_total = self.price * (self.participants / 6)
+            else:
+                raise InvalidParticipantsCount
+            return f"{self.itinerary_total}"
         
     def __str__(self):
             return self.pack_name
@@ -310,8 +310,6 @@ class Booking(models.Model):
     reservation_number = models.CharField(max_length=20, unique=True, blank=True)   # Unique Reservations number generated from UUID
     user = models.ForeignKey(User, on_delete=models.CASCADE)                        # Tracks the current active / logged in user
     venue = models.ForeignKey(Room, on_delete=models.CASCADE)                       # Selects the room info the user chose
-    guest_count = models.PositiveIntegerField(default=1)
-    itinerary_participants = models.JSONField(default=dict, blank=True)
     booking_date = models.DateTimeField()                                           # The reservation date selected by user
     checkout_date = models.DateTimeField()                                          # Check_out date selected by user
     status = models.CharField(max_length=50, default='Confirmed')                   # Status of the booking
@@ -347,12 +345,11 @@ class Booking(models.Model):
             (self.checkout_date.date() - self.booking_date.date()).days,
             0,
         )
-        room_cost = self.venue.calculate_rate(nights, self.guest_count)
+        guests = getattr(self, "guest_count", self.venue.capacity)
+        room_cost = self.venue.calculate_rate(nights, guests)
         itinerary_cost = sum(
-            itinerary.calculate_cost_for(
-                self.itinerary_participants.get(str(itinerary.pk), 1)
-            )
-            for itinerary in self.itineraries.all()
+            self.itinerary_total
+            for selection in self.itinerary_selections.all()
         )
         self.total_cost = room_cost + Decimal(itinerary_cost)
         return self.total_cost
@@ -360,21 +357,20 @@ class Booking(models.Model):
     @property
     def current_status(self):
         now = timezone.now()
-        stored_status = (self.status or "Confirmed").strip().casefold()
-
-        # Preserve terminal statuses before deriving a date-based status.
-        if stored_status in {"completed", "cancelled"}:
-            return stored_status.title()
-
+        
+        # If already completed or cancelled, keep that status
+        if self.status.lower() in ['Completed', 'Cancelled']:
+            return self.status
+            
+        # If the checkout time has passed -> Completed
         if now > self.checkout_date:
-            return "Completed"
-
-        # A confirmed booking arriving within 24 hours is marked Upcoming.
-        if now <= self.booking_date <= (now + timedelta(hours=24)):
-            return "Upcoming"
-
-        if stored_status == "confirmed":
-            return "Confirmed"
+            return 'Completed'
+            
+        # If booking date is within the next 24 hours or now -> Upcoming
+        elif now <= self.booking_date <= (now + timedelta(hours=24)):
+            return 'Upcoming'
+            
+        # default back to Confirmed
         return self.status
 
     def __str__(self):

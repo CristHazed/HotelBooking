@@ -1,42 +1,52 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const tabs = Array.from(document.querySelectorAll(".tab-btn[data-filter]"));
-  const cards = Array.from(document.querySelectorAll(".room-card[data-status]"));
-  const filteredEmpty = document.getElementById("filtered-empty");
-  const statusKeys = ["upcoming", "confirmed", "completed", "cancelled"];
+(() => {
+  const tabs = [...document.querySelectorAll(".tab-btn[data-filter]")];
+  const cards = [...document.querySelectorAll(".room-card[data-status]")];
+  const emptyState = document.getElementById("bookingFilterEmpty");
+  if (!tabs.length) return;
 
-  const counts = cards.reduce((result, card) => {
-    const status = (card.dataset.status || "").toLowerCase();
-    result[status] = (result[status] || 0) + 1;
-    return result;
-  }, {});
+  const countByStatus = {
+    all: cards.length,
+    upcoming: cards.filter((card) => card.dataset.status === "upcoming").length,
+    completed: cards.filter((card) => card.dataset.status === "completed").length,
+    cancelled: cards.filter((card) => card.dataset.status === "cancelled").length,
+  };
 
-  statusKeys.forEach((status) => {
-    const count = document.getElementById("count-" + status);
-    if (count) count.textContent = counts[status] || 0;
+  Object.entries(countByStatus).forEach(([status, count]) => {
+    const countElement = document.getElementById(`count-${status}`);
+    if (countElement) countElement.textContent = count;
   });
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const filter = tab.dataset.filter.toLowerCase();
-      let shown = 0;
+  function showBookings(filter) {
+    let visibleCount = 0;
 
-      tabs.forEach((item) => {
-        const active = item === tab;
-        item.classList.toggle("active", active);
-        item.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-
-      cards.forEach((card) => {
-        const matches = filter === "all" || card.dataset.status.toLowerCase() === filter;
-        card.hidden = !matches;
-        if (matches) shown += 1;
-      });
-
-      if (filteredEmpty) filteredEmpty.hidden = shown > 0 || filter === "all";
+    cards.forEach((card) => {
+      const visible = filter === "all" || card.dataset.status === filter;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
     });
-  });
+
+    tabs.forEach((tab) => {
+      const active = tab.dataset.filter === filter;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+
+    if (emptyState) {
+      const labels = {
+        upcoming: "upcoming",
+        completed: "completed",
+        cancelled: "cancelled",
+      };
+      emptyState.textContent = labels[filter]
+        ? `No ${labels[filter]} bookings found for your account.`
+        : "No bookings found for your account.";
+      emptyState.hidden = visibleCount > 0 || cards.length === 0;
+    }
+  }
 
   tabs.forEach((tab) => {
-    tab.setAttribute("aria-pressed", tab.classList.contains("active") ? "true" : "false");
+    tab.addEventListener("click", () => showBookings(tab.dataset.filter));
   });
-});
+
+  showBookings("all");
+})();
