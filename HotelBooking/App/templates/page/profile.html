@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Profile | Lushiux Hotel</title>
-  <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-wordmark">
-  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261207-wordmark">
+  <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-profile-controls">
+  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261207-profile-controls">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -41,16 +41,6 @@
         <div class="header-breadcrumb">
           <span>LUSHIUX HOTEL</span> • <span>MY PROFILE</span>
           <h2>Your account details and activity.</h2>
-        </div>
-        <div class="header-profile">
-          <div class="profile-pill">
-            <span class="avatar">
-              {% if profile and profile.fullname %}{{ profile.fullname|first|upper }}{% else %}{{ request.user.username|first|upper }}{% endif %}
-            </span>
-            <span class="profile-name">
-              {% if profile and profile.fullname %}{{ profile.fullname }}{% else %}{{ request.user.username }}{% endif %}
-            </span>
-          </div>
         </div>
       </header>
 
@@ -158,7 +148,7 @@
         <span>Lushiux Hotel · Modern comfort, rooted in nature.</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit">Log out</button>
+          <button type="submit" aria-label="Log out of your account">Log out</button>
         </form>
       </footer>
     </main>
