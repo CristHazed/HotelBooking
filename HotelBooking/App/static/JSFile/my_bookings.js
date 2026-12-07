@@ -7,6 +7,7 @@
   const countByStatus = {
     all: cards.length,
     upcoming: cards.filter((card) => card.dataset.status === "upcoming").length,
+    confirmed: cards.filter((card) => card.dataset.status === "confirmed").length,
     completed: cards.filter((card) => card.dataset.status === "completed").length,
     cancelled: cards.filter((card) => card.dataset.status === "cancelled").length,
   };
@@ -34,6 +35,7 @@
     if (emptyState) {
       const labels = {
         upcoming: "upcoming",
+        confirmed: "confirmed",
         completed: "completed",
         cancelled: "cancelled",
       };

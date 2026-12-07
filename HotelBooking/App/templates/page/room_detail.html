@@ -5,6 +5,8 @@
   {% if not_found %}Room unavailable{% else %}{{ class_label }} · Lushiux Hotel{% endif %}
 {% endblock %}
 
+{% block main_class %}booking-flow-main{% endblock %}
+
 {% block extra_head %}
 <style>
   .room-page {
@@ -290,6 +292,143 @@
     color: var(--ink);
     background: var(--cream);
     font: inherit;
+  }
+
+  .room-availability-calendar {
+    margin: 2px 0 15px;
+    padding: 12px;
+    border: 1px solid rgba(221, 189, 82, .32);
+    background: rgba(3, 30, 21, .55);
+  }
+
+  .room-calendar-room-select {
+    margin-bottom: 12px;
+  }
+
+  .room-calendar-room-select select {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 6px;
+    border: 1px solid rgba(221, 189, 82, .4);
+    border-radius: 0;
+    padding: 8px 10px;
+    color: var(--ink);
+    background: var(--cream);
+    font: inherit;
+  }
+
+  .room-availability-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .room-availability-calendar__header h3 {
+    margin: 0;
+    color: var(--cream);
+    font: 600 1.05rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .room-availability-calendar__nav {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(221, 189, 82, .35);
+    color: var(--gold-light);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .room-availability-calendar__nav:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+  }
+
+  .room-availability-calendar__weekdays,
+  .room-availability-calendar__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .room-availability-calendar__weekdays {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: .62rem;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .room-availability-calendar__day,
+  .room-availability-calendar__blank {
+    display: grid;
+    min-height: 34px;
+    place-items: center;
+  }
+
+  .room-availability-calendar__day {
+    border: 1px solid rgba(221, 189, 82, .16);
+    color: var(--cream);
+    background: rgba(18, 70, 51, .72);
+    font: inherit;
+    font-size: .72rem;
+    cursor: pointer;
+  }
+
+  .room-availability-calendar__day:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(221, 189, 82, .18);
+  }
+
+  .room-availability-calendar__day.is-unavailable {
+    border-color: #d05a56;
+    color: #fff;
+    background: #922f2b;
+    text-decoration: line-through;
+  }
+
+  .room-availability-calendar__day.is-past {
+    color: #87948a;
+    background: #263c32;
+  }
+
+  .room-availability-calendar__day.is-selected {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+    background: #695b1b;
+  }
+
+  .room-availability-calendar__day.is-in-range {
+    background: rgba(221, 189, 82, .2);
+  }
+
+  .room-availability-calendar__day:disabled {
+    cursor: not-allowed;
+  }
+
+  .room-availability-calendar__legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 0 4px;
+    color: var(--muted);
+    font-size: .68rem;
+  }
+
+  .room-availability-calendar__swatch {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #d05a56;
+    background: #922f2b;
+  }
+
+  .room-availability-calendar__message {
+    min-height: 1.2em;
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: .68rem;
+    line-height: 1.4;
   }
 
   .room-booking__guest-row {
@@ -595,10 +734,10 @@
           </div>
 
           <div class="room-booking">
-            {% if available_count > 0 %}
+            {% if variant_room_count > 0 %}
               <form method="post" action="{% url 'book_venue' %}" id="roomBookingForm">
                 {% csrf_token %}
-                <input type="hidden" name="venue" value="{{ sample_room.pk }}">
+                <input type="hidden" name="venue" id="selectedRoomId" value="{{ sample_room.pk }}">
 
                 <div class="room-booking__dates">
                   <div class="room-booking__field">
@@ -609,6 +748,30 @@
                     <label for="checkoutDate">Check out</label>
                     <input id="checkoutDate" type="date" name="checkout_date" value="{{ check_out }}" required>
                   </div>
+                </div>
+
+                {{ room_unavailable_dates|json_script:"roomUnavailableDates" }}
+                <label class="room-booking__field room-calendar-room-select" for="availabilityRoomSelect">
+                  View booked dates for room
+                  <select id="availabilityRoomSelect">
+                    {% for room in variant_rooms %}
+                      <option value="{{ room.pk }}" {% if room.pk == sample_room.pk %}selected{% endif %}>Room #{{ room.room_number }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+
+                <div class="room-availability-calendar" aria-label="Room availability calendar">
+                  <div class="room-availability-calendar__header">
+                    <button class="room-availability-calendar__nav" id="availabilityPrevious" type="button" aria-label="Previous month">‹</button>
+                    <h3 id="availabilityCalendarMonth"></h3>
+                    <button class="room-availability-calendar__nav" id="availabilityNext" type="button" aria-label="Next month">›</button>
+                  </div>
+                  <div class="room-availability-calendar__weekdays" aria-hidden="true">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                  </div>
+                  <div class="room-availability-calendar__days" id="availabilityCalendarDays"></div>
+                  <p class="room-availability-calendar__legend"><span class="room-availability-calendar__swatch" aria-hidden="true"></span> Room #<span id="availabilityLegendRoom">{{ sample_room.room_number }}</span> is booked overnight</p>
+                  <p class="room-availability-calendar__message" id="availabilityCalendarMessage" aria-live="polite"></p>
                 </div>
 
                 <div class="room-booking__guest-row">
@@ -700,18 +863,181 @@
 
     const checkin = document.getElementById("bookingDate");
     const checkout = document.getElementById("checkoutDate");
+    const availabilityForm = document.getElementById("roomBookingForm");
+    const calendarDays = document.getElementById("availabilityCalendarDays");
+    const monthLabel = document.getElementById("availabilityCalendarMonth");
+    const previousMonth = document.getElementById("availabilityPrevious");
+    const nextMonth = document.getElementById("availabilityNext");
+    const calendarMessage = document.getElementById("availabilityCalendarMessage");
+    const roomSelect = document.getElementById("availabilityRoomSelect");
+    const selectedRoomId = document.getElementById("selectedRoomId");
+    const legendRoom = document.getElementById("availabilityLegendRoom");
+    const unavailableData = document.getElementById("roomUnavailableDates");
+    const unavailableByRoom = unavailableData ? JSON.parse(unavailableData.textContent || "{}") : {};
+    let unavailableDates = new Set(unavailableByRoom[roomSelect ? roomSelect.value : ""] || []);
 
-    if (checkin && checkout) {
-      const today = new Date().toISOString().slice(0, 10);
+    if (checkin && checkout && calendarDays && monthLabel) {
+      const pad = (value) => String(value).padStart(2, "0");
+      const toIsoDate = (date) =>
+        date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+      const today = toIsoDate(new Date());
+      let visibleMonth = new Date((checkin.value || today) + "T12:00:00");
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+
       checkin.min = today;
       checkout.min = today;
 
+      const hasBlockedNight = (start, end) =>
+        Array.from(unavailableDates).some((date) => date >= start && date < end);
+
+      const setMessage = (message) => {
+        if (calendarMessage) calendarMessage.textContent = message;
+      };
+
+      function renderAvailabilityCalendar() {
+        const year = visibleMonth.getFullYear();
+        const month = visibleMonth.getMonth();
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        const visibleMonthStart = new Date(year, month, 1);
+
+        monthLabel.textContent = visibleMonth.toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        });
+        previousMonth.disabled = visibleMonthStart <= currentMonth;
+        calendarDays.replaceChildren();
+
+        for (let blank = 0; blank < firstWeekday; blank += 1) {
+          const emptyCell = document.createElement("span");
+          emptyCell.className = "room-availability-calendar__blank";
+          emptyCell.setAttribute("aria-hidden", "true");
+          calendarDays.append(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const cellDate = toIsoDate(new Date(year, month, day));
+          const blocked = unavailableDates.has(cellDate);
+          const isPast = cellDate < today;
+          const canCheckoutAtBoundary =
+            blocked && checkin.value && cellDate > checkin.value && !checkout.value;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "room-availability-calendar__day";
+          button.textContent = String(day);
+          button.dataset.date = cellDate;
+
+          if (blocked) {
+            button.classList.add("is-unavailable");
+            button.title = canCheckoutAtBoundary
+              ? "Unavailable overnight; you may check out on this date"
+              : "No room is available for an overnight stay on this date";
+          }
+          if (isPast) button.classList.add("is-past");
+          if (cellDate === checkin.value || cellDate === checkout.value) {
+            button.classList.add("is-selected");
+          } else if (checkin.value && checkout.value && cellDate > checkin.value && cellDate < checkout.value) {
+            button.classList.add("is-in-range");
+          }
+
+          button.disabled = isPast || (blocked && !canCheckoutAtBoundary);
+          button.addEventListener("click", () => {
+            if (!checkin.value || checkout.value || cellDate <= checkin.value) {
+              if (blocked || isPast) return;
+              checkin.value = cellDate;
+              checkout.value = "";
+              checkout.min = cellDate;
+              setMessage("Choose a checkout date. Red dates are unavailable overnight.");
+            } else if (hasBlockedNight(checkin.value, cellDate)) {
+              setMessage("That stay includes an unavailable night. Choose an earlier checkout date.");
+              return;
+            } else {
+              checkout.value = cellDate;
+              setMessage("Dates selected. Red dates show nights booked for this room.");
+            }
+            renderAvailabilityCalendar();
+          });
+          calendarDays.append(button);
+        }
+      }
+
+      if (roomSelect) {
+        roomSelect.addEventListener("change", () => {
+          const option = roomSelect.options[roomSelect.selectedIndex];
+          if (selectedRoomId) selectedRoomId.value = roomSelect.value;
+          if (legendRoom && option) legendRoom.textContent = option.textContent.replace("Room #", "");
+          unavailableDates = new Set(unavailableByRoom[roomSelect.value] || []);
+          if (checkin.value && hasBlockedNight(checkin.value, checkout.value || checkin.value + "9999")) {
+            checkin.value = "";
+            checkout.value = "";
+            setMessage("Dates cleared. Red dates are booked for the selected room.");
+          } else {
+            setMessage(unavailableDates.size
+              ? "Red dates are booked for the selected room."
+              : "No booked dates are marked for the selected room.");
+          }
+          renderAvailabilityCalendar();
+        });
+      }
+
+      previousMonth.addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+        renderAvailabilityCalendar();
+      });
+      nextMonth.addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+        renderAvailabilityCalendar();
+      });
+
       checkin.addEventListener("change", () => {
-        checkout.min = checkin.value || today;
-        if (checkout.value && checkout.value <= checkin.value) {
+        if (checkin.value < today || unavailableDates.has(checkin.value)) {
+          checkin.value = "";
           checkout.value = "";
+          setMessage("Choose a check-in date that is not highlighted red.");
+        } else {
+          checkout.min = checkin.value || today;
+          if (checkout.value && checkout.value <= checkin.value) checkout.value = "";
+          setMessage(checkin.value ? "Choose a checkout date." : "");
+        }
+        if (checkin.value) {
+          const selectedDate = new Date(checkin.value + "T12:00:00");
+          visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+        }
+        renderAvailabilityCalendar();
+      });
+
+      checkout.addEventListener("change", () => {
+        if (!checkin.value || checkout.value <= checkin.value) {
+          checkout.value = "";
+          setMessage("Check-out must be after check-in.");
+        } else if (hasBlockedNight(checkin.value, checkout.value)) {
+          checkout.value = "";
+          setMessage("That stay includes an unavailable night. Choose an earlier checkout date.");
+        } else {
+          setMessage("Dates selected. Red dates show nights booked for this room.");
+        }
+        renderAvailabilityCalendar();
+      });
+
+      availabilityForm.addEventListener("submit", (event) => {
+        if (hasBlockedNight(checkin.value, checkout.value)) {
+          event.preventDefault();
+          setMessage("That stay includes an unavailable night. Choose different dates.");
         }
       });
+
+      if (checkin.value && unavailableDates.has(checkin.value)) {
+        checkin.value = "";
+        checkout.value = "";
+      }
+      if (checkin.value && checkout.value && hasBlockedNight(checkin.value, checkout.value)) {
+        checkout.value = "";
+      }
+      setMessage(unavailableDates.size
+        ? "Red dates are booked for the selected room."
+        : "No booked dates are marked for the selected room.");
+      renderAvailabilityCalendar();
     }
   })();
 </script>

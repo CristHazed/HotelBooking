@@ -119,6 +119,10 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
   min-height: 44px;
   padding: 10px 12px;
   color: var(--muted);

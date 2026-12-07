@@ -3,6 +3,8 @@
 
 {% block title %}Booking confirmed | Lushiux Hotel{% endblock %}
 
+{% block main_class %}booking-flow-main{% endblock %}
+
 {% block content %}
 <style>
   body:has(.confirmation-page) > main {
@@ -315,23 +317,30 @@
             </div>
           </div>
 
-          {% if booking.itineraries.all %}
-        <div class="summary-item summary-item--wide">
-            <span class="summary-label">Experiences</span>
-            <div class="summary-value">
-            {% for itinerary in booking.itineraries.all %}
-                {{ itinerary }}{% if not forloop.last %}, {% endif %}
-            {% empty %}
-                No experiences added
-            {% endfor %}
+          {% if selected_itineraries %}
+            <div class="summary-item summary-item--wide">
+              <span class="summary-label">Experiences</span>
+              <div class="summary-value">
+                <ul class="confirmation-experience-list">
+                  {% for itinerary in selected_itineraries %}
+                    <li>{{ itinerary.pack_name }} — {{ itinerary.selected_participants }} participant{% if itinerary.selected_participants != 1 %}s{% endif %} · ₱{{ itinerary.calculated_total }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
             </div>
-        </div>
-        {% endif %}
+          {% endif %}
           <div class="summary-item">
             <span class="summary-label">Guests</span>
-            <div class="summary-value">Up to {{ booking.venue.capacity }} guests</div>
+            <div class="summary-value">{{ guest_count }}</div>
           </div>
-
+          <div class="summary-item">
+            <span class="summary-label">Included guests</span>
+            <div class="summary-value">{{ included_guest_count }}</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Extra guest fee ({{ extra_guest_count }} extra guest{% if extra_guest_count != 1 %}s{% endif %})</span>
+            <div class="summary-value">₱{{ extra_guest_fee }}</div>
+          </div>
           <div class="summary-item">
             <span class="summary-label">Booking total</span>
             <div class="summary-value summary-total">

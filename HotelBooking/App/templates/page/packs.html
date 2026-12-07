@@ -3,6 +3,8 @@
 
 {% block title %}Canopy Experiences · Lushiux Hotel{% endblock %}
 
+{% block main_class %}booking-flow-main{% endblock %}
+
 {% block extra_head %}
 <style>
   .experiences-page {
@@ -864,6 +866,7 @@
                     <input class="experience-card__participants"
                            type="number"
                            min="1"
+                           max="{{ guest_count|default:1 }}"
                            value="1"
                            aria-label="Number of participants for {{ pack.pack_name }}">
                   </label>
@@ -915,6 +918,20 @@
     const selectedCount = document.getElementById("selectedExperienceCount");
     const continueLink = document.getElementById("continueToGuest");
     const selected = new Set();
+    function updateContinueUrl() {
+      const url = new URL(continueLink.href, window.location.origin);
+      url.searchParams.delete("itineraries");
+      for (const key of [...url.searchParams.keys()]) {
+        if (key.startsWith("participants_")) url.searchParams.delete(key);
+      }
+      selected.forEach((packId) => {
+        url.searchParams.append("itineraries", packId);
+        const card = grid.querySelector(`[data-pack-id="${packId}"]`);
+        const input = card?.querySelector(".experience-card__participants");
+        url.searchParams.set(`participants_${packId}`, input?.value || "1");
+      });
+      continueLink.href = url.toString();
+    }
     let activeCategory = "all";
     function updateCards() {
       const query = search.value.trim().toLowerCase();
@@ -948,7 +965,11 @@
     cards.forEach((card) => {
       const flipButton = card.querySelector(".experience-card__flip");
       const selectButton = card.querySelector(".experience-card__select");
+      const participantInput = card.querySelector(".experience-card__participants");
       const id = card.dataset.packId;
+      participantInput?.addEventListener("input", () => {
+        if (selected.has(id)) updateContinueUrl();
+      });
 
       card.addEventListener("click", (event) => {
   const control = event.target.closest(
@@ -977,10 +998,7 @@
         selectedCount.textContent = selected.size;
         selectionBar.hidden = selected.size === 0;
 
-        const url = new URL(continueLink.href, window.location.origin);
-        url.searchParams.delete("itineraries");
-        selected.forEach((packId) => url.searchParams.append("itineraries", packId));
-        continueLink.href = url.toString();
+        updateContinueUrl();
       });
     });
   })();

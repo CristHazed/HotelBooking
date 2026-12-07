@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Italianno&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'style/base.css' %}?v=20261206-stripfix">
+  <link rel="stylesheet" href="{% static 'style/base.css' %}?v=20261207-booking-gapfix">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -30,7 +30,7 @@
         {% if request.user.is_authenticated %}
         <li><a href="{% url 'my_bookings' %}">My bookings</a></li>
         <div class="user-chip">
-          <a href='{% url 'profile' %}' class="avatar">
+          <a href="{% url 'profile' %}" class="avatar" aria-label="Open my profile" title="My profile">
             {% if profile and profile.fullname %}
               {{ profile.fullname|first|upper }}
             {% else %}

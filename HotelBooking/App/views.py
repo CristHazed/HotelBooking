@@ -9,7 +9,7 @@ from .forms import BookingForm
 from django.db import IntegrityError, transaction
 from types import SimpleNamespace
 from urllib.parse import urlencode
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -88,19 +88,52 @@ def room_detail(request, room_type, capacity):
 
     extra_guest_count = sample_room.get_recommended_extra_guest()
 
+    variant_rooms = list(Room.objects.filter(room_type=room_type, capacity=capacity).order_by("room_number", "id"))
+    variant_room_count = len(variant_rooms)
+    booked_room_ids_by_date = defaultdict(set)
+    active_bookings = (
+        Booking.objects
+        .filter(venue__room_type=room_type, venue__capacity=capacity)
+        .exclude(status__iexact="Cancelled")
+        .values_list("venue_id", "booking_date", "checkout_date")
+    )
+    for room_id, booking_start, booking_end in active_bookings:
+        booked_date = booking_start.date()
+        while booked_date < booking_end.date():
+            booked_room_ids_by_date[booked_date].add(room_id)
+            booked_date += timedelta(days=1)
+
+    unavailable_dates = sorted(
+        day.isoformat()
+        for day, room_ids in booked_room_ids_by_date.items()
+        if day >= timezone.localdate() and len(room_ids) >= variant_room_count
+    )
+
+    room_unavailable_dates = {
+        str(room.pk): sorted(
+            day.isoformat() for day, room_ids in booked_room_ids_by_date.items()
+            if day >= timezone.localdate() and room.pk in room_ids
+        )
+        for room in variant_rooms
+    }
+
     context = {
         "room_type": room_type,
         "class_label": room_type_labels[room_type],
         "capacity": capacity,
         "extra_guest_count": extra_guest_count,
         "maximum_guest_count": capacity + extra_guest_count,
+        "variant_room_count": variant_room_count,
         "available_count": matching_rooms.count(),
         "sample_room": sample_room,
+        "variant_rooms": variant_rooms,
+        "room_unavailable_dates": room_unavailable_dates,
         "gallery_images": gallery_images,
         "first_image": gallery_images[0] if gallery_images else None,
         "check_in": check_in_value,
         "check_out": check_out_value,
         "date_filter_active": date_filter_active,
+        "unavailable_dates": unavailable_dates,
     }
     return render(request, "page/room_detail.html", context)
 
@@ -175,6 +208,48 @@ def _available_room_in_variant(selected_room, check_in, check_out):
         or available_variant.order_by("room_number", "id").first()
     )
 
+
+def _normalized_guest_count(room, value):
+    try:
+        guest_count = int(value or 1)
+    except (TypeError, ValueError):
+        raise InvalidParticipantsCount("Enter a valid number of guests.")
+    maximum = room.capacity + room.get_recommended_extra_guest()
+    if guest_count < 1 or guest_count > maximum:
+        raise InvalidParticipantsCount(f"This room allows 1 to {maximum} guests.")
+    return guest_count
+
+
+def _selected_itinerary_summaries(itinerary_ids, participant_counts=None, max_participants=None):
+    participant_counts = participant_counts or {}
+    selected = list(Itinerarie.objects.filter(pk__in=itinerary_ids))
+    for itinerary in selected:
+        try:
+            participants = int(participant_counts.get(str(itinerary.pk), 1))
+        except (TypeError, ValueError):
+            participants = 1
+        participants = max(participants, 1)
+        if max_participants is not None:
+            participants = min(participants, max(int(max_participants), 1))
+        itinerary.selected_participants = participants
+        itinerary.calculated_total = itinerary.calculate_total(itinerary.selected_participants)
+    return selected
+
+
+def _stay_cost_context(room, checkin, checkout, guest_count, selected_itineraries):
+    nights = max((checkout.date() - checkin.date()).days, 1)
+    base_room_subtotal = room.price_per_night * nights
+    calculated_room_total = room.calculate_rate(nights, guest_count)
+    itinerary_subtotal = sum(item.calculated_total for item in selected_itineraries)
+    return {
+        "nights": nights,
+        "room_subtotal": base_room_subtotal,
+        "extra_guest_fee": calculated_room_total - base_room_subtotal,
+        "extra_guest_count": max(guest_count - room.capacity, 0),
+        "included_guest_count": min(guest_count, room.capacity),
+        "itinerary_subtotal": itinerary_subtotal,
+        "estimated_total": calculated_room_total + itinerary_subtotal,
+    }
 
 def _availability_search_url(check_in, check_out, capacity):
     query = urlencode({
@@ -315,17 +390,35 @@ def payment(request):
         messages.error(request, "Complete your room and guest details first.")
         return redirect("homepage")
 
+    room = get_object_or_404(Room, pk=draft.get("venue_id"))
+    try:
+        guest_count = _normalized_guest_count(room, draft.get("guest_count", 1))
+        checkin = datetime.fromisoformat(draft["booking_date"])
+        checkout = datetime.fromisoformat(draft["checkout_date"])
+        if checkout.date() <= checkin.date():
+            raise ValueError("Check-out must be after check-in.")
+    except (InvalidParticipantsCount, KeyError, TypeError, ValueError) as error:
+        messages.error(request, str(error) or "Please choose valid stay dates and guest numbers.")
+        return redirect("homepage")
+
+    participant_counts = draft.get("itinerary_participants", {})
+    selected_itineraries = _selected_itinerary_summaries(
+        draft.get("itinerary_ids", []), participant_counts, max_participants=guest_count
+    )
+    costs = _stay_cost_context(room, checkin, checkout, guest_count, selected_itineraries)
+
     if request.method == "POST":
         with transaction.atomic():
-            # Lock the room while creating the booking so it can't be booked
-            # twice at the same time.
             room = get_object_or_404(
                 Room.objects.select_for_update(),
                 pk=draft["venue_id"],
             )
+            try:
+                guest_count = _normalized_guest_count(room, draft.get("guest_count", 1))
+            except InvalidParticipantsCount as error:
+                messages.error(request, str(error))
+                return redirect("homepage")
 
-            checkin = datetime.fromisoformat(draft["booking_date"])
-            checkout = datetime.fromisoformat(draft["checkout_date"])
             available_room = _available_room_in_variant(room, checkin.date(), checkout.date())
             if not available_room:
                 messages.error(
@@ -342,79 +435,46 @@ def payment(request):
                 draft["venue_id"] = room.pk
                 request.session["booking_draft"] = draft
 
-            itineraries = list(
-                Itinerarie.objects.filter(
-                    pk__in=draft.get("itinerary_ids", [])
-                )
-            )
-
-            nights = max((checkout.date() - checkin.date()).days, 1)
-            room_subtotal = room.price_per_night * nights
-            itinerary_subtotal = sum(item.price for item in itineraries)
-            total = room_subtotal + itinerary_subtotal
-
+            costs = _stay_cost_context(room, checkin, checkout, guest_count, selected_itineraries)
             booking = Booking.objects.create(
                 user=request.user,
                 venue=room,
                 booking_date=checkin,
                 checkout_date=checkout,
                 status="Confirmed",
-                total_cost=total,
+                total_cost=int(costs["estimated_total"]),
+                guest_count=guest_count,
+                itinerary_participants={
+                    str(item.pk): item.selected_participants for item in selected_itineraries
+                },
             )
-            booking.itineraries.set(itineraries)
+            booking.itineraries.set([item.pk for item in selected_itineraries])
 
             room.is_available = False
             room.save(update_fields=["is_available"])
 
-        # Clear this draft only after the booking has been saved.
         request.session.pop("booking_draft", None)
         request.session.pop("booking_guest", None)
-
-        return redirect("booking_success",reservation_number=booking.reservation_number)
-
-    # GET request: display the demo payment screen and booking summary.
-    room = get_object_or_404(
-        Room,
-        pk=draft["venue_id"],
-    )
-
-    checkin = datetime.fromisoformat(draft["booking_date"])
-    checkout = datetime.fromisoformat(draft["checkout_date"])
-    selected_itineraries = Itinerarie.objects.filter(
-        pk__in=draft.get("itinerary_ids", [])
-    )
-
-    nights = max((checkout.date() - checkin.date()).days, 1)
-    room_subtotal = room.price_per_night * nights
-    itinerary_subtotal = sum(item.price for item in selected_itineraries)
-    estimated_total = room_subtotal + itinerary_subtotal
+        return redirect("booking_success", reservation_number=booking.reservation_number)
 
     booking_summary = SimpleNamespace(
         venue=room,
         booking_date=checkin,
         checkout_date=checkout,
         itineraries=selected_itineraries,
-        total_cost=estimated_total,
+        total_cost=costs["estimated_total"],
+        guest_count=guest_count,
     )
-
     return render(request, "page/payment_page.html", {
         "booking": booking_summary,
         "selected_itineraries": selected_itineraries,
-        "room_subtotal": room_subtotal,
-        "itinerary_subtotal": itinerary_subtotal,
-        "estimated_total": estimated_total,
+        **costs,
         "guest": guest,
-        "guest_count": draft.get("guest_count", "1"),
+        "guest_count": guest_count,
         "demo_payment": True,
     })
 
 def create_booking_view(request):
-    if request.method == 'POST':
-        form = BookingForm(request.POST)
-        if form.is_valid():
-            booking = form.save(commit=False)
-            venue = booking.venue
-
     form = BookingForm(request.POST)
     form.fields["venue"].queryset = Room.objects.all()
 
@@ -425,12 +485,19 @@ def create_booking_view(request):
     data = form.cleaned_data
     checkin = data["booking_date"]
     checkout = data["checkout_date"]
+    selected_room = data["venue"]
 
     if checkout.date() <= checkin.date():
         messages.error(request, "Check-out must be after check-in.")
         return redirect("homepage")
 
-    selected_room = data["venue"]
+    try:
+        guest_count = _normalized_guest_count(selected_room, request.POST.get("guests", 1))
+        selected_room.calculate_rate((checkout.date() - checkin.date()).days, guest_count)
+    except (InvalidParticipantsCount, InvalidStayDurationError) as error:
+        messages.error(request, str(error))
+        return redirect(_availability_search_url(checkin, checkout, selected_room.capacity))
+
     available_room = _available_room_in_variant(selected_room, checkin.date(), checkout.date())
     if not available_room:
         messages.error(
@@ -448,59 +515,59 @@ def create_booking_view(request):
         "venue_id": available_room.pk,
         "booking_date": checkin.isoformat(),
         "checkout_date": checkout.isoformat(),
-        "itinerary_ids": list(
-            data["itineraries"].values_list("pk", flat=True)
-        ),
-        "guest_count": request.POST.get("guests", "1"),
+        "itinerary_ids": list(data["itineraries"].values_list("pk", flat=True)),
+        "itinerary_participants": {},
+        "guest_count": guest_count,
     }
     return redirect("base")
-
 
 @login_required(login_url="booking_auth_required")
 def booking_user_info(request):
     draft = request.session.get("booking_draft")
-
     if not draft:
         messages.error(request, "Choose a room before entering guest details.")
         return redirect("homepage")
 
-    # The packs page adds selected IDs as ?itineraries=1&itineraries=2.
-    # Skipping experiences clears any IDs carried over from the room form.
     itinerary_ids = request.GET.getlist("itineraries")
     if request.GET.get("skip_itinerary") == "1":
         draft["itinerary_ids"] = []
-        request.session["booking_draft"] = draft
+        draft["itinerary_participants"] = {}
     elif itinerary_ids:
         draft["itinerary_ids"] = itinerary_ids
-        request.session["booking_draft"] = draft
+        draft["itinerary_participants"] = {
+            str(pk): request.GET.get(f"participants_{pk}", 1)
+            for pk in itinerary_ids
+        }
+    request.session["booking_draft"] = draft
 
-    room = get_object_or_404(
-        Room,
-        pk=draft["venue_id"],
+    room = get_object_or_404(Room, pk=draft.get("venue_id"))
+    try:
+        guest_count = _normalized_guest_count(room, draft.get("guest_count", 1))
+        checkin = datetime.fromisoformat(draft["booking_date"])
+        checkout = datetime.fromisoformat(draft["checkout_date"])
+        if checkout.date() <= checkin.date():
+            raise ValueError("Check-out must be after check-in.")
+    except (InvalidParticipantsCount, KeyError, TypeError, ValueError) as error:
+        messages.error(request, str(error) or "Please choose valid stay dates and guest numbers.")
+        return redirect("homepage")
+
+    selected_itineraries = _selected_itinerary_summaries(
+        draft.get("itinerary_ids", []),
+        draft.get("itinerary_participants", {}),
+        max_participants=guest_count,
     )
-
-    checkin = datetime.fromisoformat(draft["booking_date"])
-    checkout = datetime.fromisoformat(draft["checkout_date"])
-
-    selected_itineraries = Itinerarie.objects.filter(
-        pk__in=draft.get("itinerary_ids", [])
-    )
-
-    nights = max((checkout.date() - checkin.date()).days, 1)
-    room_subtotal = room.price_per_night * nights
-    itinerary_subtotal = sum(pack.price for pack in selected_itineraries)
-    estimated_total = room_subtotal + itinerary_subtotal
-
+    costs = _stay_cost_context(room, checkin, checkout, guest_count, selected_itineraries)
     booking_summary = SimpleNamespace(
         venue=room,
         booking_date=checkin,
         checkout_date=checkout,
         itineraries=selected_itineraries,
-        total_cost=estimated_total,
+        total_cost=costs["estimated_total"],
+        guest_count=guest_count,
     )
 
     if request.method == "POST":
-        request.session["booking_guest"] = {
+        guest = {
             "first_name": request.POST.get("first_name", "").strip(),
             "last_name": request.POST.get("last_name", "").strip(),
             "email": request.POST.get("email", "").strip(),
@@ -508,19 +575,42 @@ def booking_user_info(request):
             "country": request.POST.get("country", "").strip(),
             "preferences": request.POST.get("preferences", "").strip(),
         }
-        return redirect("payment")
+        if not all(guest[key] for key in ("first_name", "last_name", "email", "phone", "country")):
+            messages.error(request, "Complete the required guest details before continuing.")
+        else:
+            request.session["booking_guest"] = guest
+            return redirect("payment")
 
     return render(request, "page/user_info.html", {
         "booking": booking_summary,
         "selected_itineraries": selected_itineraries,
-        "room_subtotal": room_subtotal,
-        "itinerary_subtotal": itinerary_subtotal,
-        "estimated_total": estimated_total,
-        "guest_count": draft.get("guest_count", "1"),
+        **costs,
+        "guest_count": guest_count,
     })
 
 def user_auth_before_book(request):
     return render(request, 'page/user_auth.html')
+
+
+def _saved_booking_details(booking):
+    guest_count = booking.guest_count or 1
+    selected_itineraries = _selected_itinerary_summaries(
+        booking.itineraries.values_list("pk", flat=True),
+        booking.itinerary_participants,
+        max_participants=guest_count,
+    )
+    costs = _stay_cost_context(
+        booking.venue,
+        booking.booking_date,
+        booking.checkout_date,
+        guest_count,
+        selected_itineraries,
+    )
+    return {
+        "guest_count": guest_count,
+        "selected_itineraries": selected_itineraries,
+        **costs,
+    }
 
 
 @login_required
@@ -530,18 +620,10 @@ def booking_success_view(request, reservation_number):
         reservation_number=reservation_number,
         user=request.user,
     )
-
-    nights = max(
-        (booking.checkout_date.date() - booking.booking_date.date()).days,
-        1,
-    )
-    room_subtotal = booking.venue.price_per_night * nights
-
     return render(request, "page/confirmation.html", {
         "booking": booking,
-        "room_subtotal": room_subtotal,
+        **_saved_booking_details(booking),
     })
-
 # My Bookings Template
 @login_required
 def my_bookings_view(request):
@@ -552,15 +634,8 @@ def my_bookings_view(request):
         .order_by("-created_at")
     )
 
-    now = timezone.now()
     for booking in user_bookings:
-        if booking.status.casefold() == "cancelled":
-            status = "Cancelled"
-        elif booking.status.casefold() == "completed" or booking.checkout_date <= now:
-            status = "Completed"
-        else:
-            status = "Upcoming"
-        booking.list_status = status
+        booking.list_status = booking.current_status
 
     context = {
         'recent_bookings': user_bookings,
@@ -575,31 +650,28 @@ def receipt(request, reservation_number):
         reservation_number=reservation_number,
         user=request.user,
     )
-
-    nights = max(
-        (booking.checkout_date.date() - booking.booking_date.date()).days,
-        1,
-    )
-    room_subtotal = booking.venue.price_per_night * nights
-
     return render(request, "page/receipt.html", {
         "booking": booking,
-        "room_subtotal": room_subtotal,
+        **_saved_booking_details(booking),
     })
 
-
 def base(request):
+    draft = request.session.get("booking_draft", {})
     itineraries = Itinerarie.objects.all()
     try:
-        packs = Itinerarie
-    except HotelBookingError as error:
-        messages.error(request, str(error))
-    return render(request, "page/packs.html", {"packs": itineraries})
+        guest_count = int(draft.get("guest_count", 1))
+    except (TypeError, ValueError):
+        guest_count = 1
+    context = {
+        "packs": itineraries,
+        "guest_count": max(guest_count, 1),
+        "itinerary_participants": draft.get("itinerary_participants", {}),
+    }
+    return render(request, "page/packs.html", context)
+
 
 def packs(request):
-    itineraries = Itinerarie.objects.all()
-    return render(request, "page/packs.html", {"packs": itineraries})
-
+    return base(request)
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
