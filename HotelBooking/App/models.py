@@ -330,6 +330,16 @@ class Booking(models.Model):
             if not isinstance(self.checkout_date, datetime):
                 self.checkout_date = datetime.combine(self.checkout_date, time(11, 0, 0))
         super().save(*args, **kwargs)
+        
+    @property
+    def can_cancel(self):
+        if self.status.lower() in ['completed', 'cancelled']:
+            return False
+        now = timezone.now()
+        booking_dt = self.booking_date
+        if timezone.is_naive(booking_dt):
+            booking_dt = timezone.make_aware(booking_dt)
+        return (booking_dt - now) >= timedelta(hours=72)
 
     @property
     def can_cancel(self):
@@ -341,7 +351,7 @@ class Booking(models.Model):
         return booking_dt - timezone.now() >= timedelta(hours=72)
     # Function if cancellation is requested
     def cancellation(self):
-        if not self.can_cancel:
+        if not self.can-self.can_cancel:
             raise CancellationWindowExpiredError("Bookings can only be cancelled at least 72 hours before check-in.")
         self.status = 'Cancelled'
         self.venue.release()        # release() is taken from Room object

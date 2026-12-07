@@ -18,13 +18,24 @@ from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .exceptions import (
-    CancellationWindowExpiredError,
-    InvalidParticipantsCount,
-    InvalidStayDurationError,
-)
+from django.contrib.admin.views.decorators import staff_member_required
 from .forms import BookingForm, CustomSignUpForm, ProfileDetailsForm
 from .models import Booking, Itinerarie, Room, RoomVariantImage, UserProfile
+from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
+from django.db.models import Count, Min
+from collections import defaultdict
+from .exceptions import (
+    InvalidPackError,
+    InvalidPackQuantityError,
+    InvalidStayDurationError,
+    InvalidParticipantsCount,
+    HotelBookingError,
+    CancellationWindowExpiredError,
+)
+
+from django.db.models import Exists, OuterRef, Q                            # Allow for complex queries with OR conditions
+from django.utils.dateparse import parse_date                               # Parse date strings into Python date objects
+from django.utils import timezone                                           # Handle timezone-aware datetime objects
 
 # Create your views here.
 
@@ -914,3 +925,18 @@ def profile(request):
         "room_type_summary": room_type_summary,
     }
     return render(request, "page/profile.html", context)
+
+@login_required
+def cancel_booking(request, reservation_number):
+    booking = get_object_or_404(
+        Booking,
+        reservation_number=reservation_number,
+        user=request.user,
+    )
+    if request.method == "POST":
+        try:
+            booking.cancellation()
+            messages.success(request, f"Booking {booking.reservation_number} has been cancelled.")
+        except CancellationWindowExpiredError as e:
+            messages.error(request, str(e))
+    return redirect("my_bookings")
