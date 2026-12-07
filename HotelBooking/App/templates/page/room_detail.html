@@ -588,7 +588,7 @@
           <p class="room-info__description">{{ sample_room.room_description }}</p>
 
           <div class="room-info__availability">
-            <span>{{ available_count }} available</span>
+            <span>{% if date_filter_active %}{{ available_count }} available for these dates{% else %}{{ available_count }} room{% if available_count != 1 %}s{% endif %} in collection{% endif %}</span>
             <span>Maximum guests: {{ capacity }}</span>
             <span>Extra guests: {{ extra_guest_count }}</span>
             <span>Sample unit: #{{ sample_room.room_number }}</span>
@@ -603,11 +603,11 @@
                 <div class="room-booking__dates">
                   <div class="room-booking__field">
                     <label for="bookingDate">Check in</label>
-                    <input id="bookingDate" type="date" name="booking_date" required>
+                    <input id="bookingDate" type="date" name="booking_date" value="{{ check_in }}" required>
                   </div>
                   <div class="room-booking__field">
                     <label for="checkoutDate">Check out</label>
-                    <input id="checkoutDate" type="date" name="checkout_date" required>
+                    <input id="checkoutDate" type="date" name="checkout_date" value="{{ check_out }}" required>
                   </div>
                 </div>
 

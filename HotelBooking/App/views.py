@@ -21,7 +21,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.contrib.admin.views.decorators import staff_member_required
 from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
-from django.db.models import Count, Min
+from django.db.models import Count, Min, Exists, OuterRef
 from collections import defaultdict
 from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
 
@@ -60,11 +60,18 @@ def room_detail(request, room_type, capacity):
     if room_type not in room_type_labels:
         return render(request, "page/room_detail.html", {"not_found": True}, status=404)
 
+    check_in_value = request.GET.get("check_in", "").strip()
+    check_out_value = request.GET.get("check_out", "").strip()
+    check_in = parse_date(check_in_value) if check_in_value else None
+    check_out = parse_date(check_out_value) if check_out_value else None
     matching_rooms = Room.objects.filter(
         room_type=room_type,
         capacity=capacity,
-        is_available=True,
-    ).order_by("room_number", "id")
+    )
+    date_filter_active = bool(check_in and check_out and check_out > check_in)
+    if date_filter_active:
+        matching_rooms = _rooms_available_for_stay(matching_rooms, check_in, check_out)
+    matching_rooms = matching_rooms.order_by("room_number", "id")
 
     sample_room = matching_rooms.first()
     if not sample_room:
@@ -91,6 +98,9 @@ def room_detail(request, room_type, capacity):
         "sample_room": sample_room,
         "gallery_images": gallery_images,
         "first_image": gallery_images[0] if gallery_images else None,
+        "check_in": check_in_value,
+        "check_out": check_out_value,
+        "date_filter_active": date_filter_active,
     }
     return render(request, "page/room_detail.html", context)
 
@@ -143,9 +153,76 @@ def login_view(request):
         "page/login.html",
         {"form": form, "next_url": next_url},
     )
+def _rooms_available_for_stay(rooms, check_in, check_out):
+    """Return rooms without an active booking during [check-in, check-out)."""
+    overlapping_bookings = Booking.objects.filter(
+        venue_id=OuterRef("pk"),
+        booking_date__date__lt=check_out,
+        checkout_date__date__gt=check_in,
+    ).exclude(status__iexact="Cancelled")
+    return rooms.exclude(Exists(overlapping_bookings))
+
+
+def _available_room_in_variant(selected_room, check_in, check_out):
+    """Keep the chosen unit when free, or select another free unit in its class."""
+    variant_rooms = Room.objects.filter(
+        room_type=selected_room.room_type,
+        capacity=selected_room.capacity,
+    )
+    available_variant = _rooms_available_for_stay(variant_rooms, check_in, check_out)
+    return (
+        available_variant.filter(pk=selected_room.pk).first()
+        or available_variant.order_by("room_number", "id").first()
+    )
+
+
+def _availability_search_url(check_in, check_out, capacity):
+    query = urlencode({
+        "check_in": check_in.date().isoformat(),
+        "check_out": check_out.date().isoformat(),
+        "capacity": capacity,
+    })
+    return f"{reverse('homepage')}?{query}"
+
+
 # Log In required Templates
 def homepage(request):
-    available_rooms = Room.objects.filter(is_available=True)
+    check_in_value = request.GET.get("check_in", "").strip()
+    check_out_value = request.GET.get("check_out", "").strip()
+    capacity_value = request.GET.get("capacity", "").strip()
+    check_in = parse_date(check_in_value) if check_in_value else None
+    check_out = parse_date(check_out_value) if check_out_value else None
+    filter_errors = []
+    has_date_filter = bool(check_in_value or check_out_value)
+
+    if has_date_filter and (not check_in or not check_out):
+        filter_errors.append("Enter both a valid check-in and check-out date.")
+    elif check_in and check_out and check_out <= check_in:
+        filter_errors.append("Check-out must be after check-in.")
+    elif check_in and check_in < timezone.localdate():
+        filter_errors.append("Check-in cannot be in the past.")
+
+    try:
+        selected_capacity = int(capacity_value) if capacity_value else None
+        if selected_capacity is not None and selected_capacity < 1:
+            raise ValueError
+    except ValueError:
+        selected_capacity = None
+        filter_errors.append("Choose a valid room capacity.")
+
+    # Room.is_available is a legacy current-booked flag. For a date search,
+    # determine availability from booking ranges so past/future stays can be
+    # offered when they do not overlap an existing reservation.
+    if has_date_filter and not filter_errors:
+        available_rooms = _rooms_available_for_stay(Room.objects.all(), check_in, check_out)
+    else:
+        # Before dates are selected, let guests browse every room type.
+        # Availability is only restricted after a valid stay is entered.
+        available_rooms = Room.objects.all()
+
+    if selected_capacity:
+        available_rooms = available_rooms.filter(capacity=selected_capacity)
+
     room_type_labels = dict(Room.ROOM_TYPES)
 
     # Sidebar counts by room_type
@@ -193,6 +270,12 @@ def homepage(request):
         "room_groups": room_groups,
         "available_rooms_count": available_rooms.count(),
         "rooms": rooms,
+        "check_in": check_in_value,
+        "check_out": check_out_value,
+        "selected_capacity": capacity_value,
+        "capacities": Room.objects.order_by("capacity").values_list("capacity", flat=True).distinct(),
+        "filter_errors": filter_errors,
+        "date_filter_active": has_date_filter and not filter_errors,
     })
 
 
@@ -239,11 +322,25 @@ def payment(request):
             room = get_object_or_404(
                 Room.objects.select_for_update(),
                 pk=draft["venue_id"],
-                is_available=True,
             )
 
             checkin = datetime.fromisoformat(draft["booking_date"])
             checkout = datetime.fromisoformat(draft["checkout_date"])
+            available_room = _available_room_in_variant(room, checkin.date(), checkout.date())
+            if not available_room:
+                messages.error(
+                    request,
+                    f"All {room.get_room_type_display()} rooms for {room.capacity} guest(s) are booked for those dates. Please choose another room type or different dates.",
+                )
+                return redirect(_availability_search_url(checkin, checkout, room.capacity))
+            if available_room.pk != room.pk:
+                messages.info(
+                    request,
+                    f"The selected unit was booked for those dates, so Room #{available_room.room_number} in the same class and capacity was selected.",
+                )
+                room = available_room
+                draft["venue_id"] = room.pk
+                request.session["booking_draft"] = draft
 
             itineraries = list(
                 Itinerarie.objects.filter(
@@ -279,7 +376,6 @@ def payment(request):
     room = get_object_or_404(
         Room,
         pk=draft["venue_id"],
-        is_available=True,
     )
 
     checkin = datetime.fromisoformat(draft["booking_date"])
@@ -320,7 +416,7 @@ def create_booking_view(request):
             venue = booking.venue
 
     form = BookingForm(request.POST)
-    form.fields["venue"].queryset = Room.objects.filter(is_available=True)
+    form.fields["venue"].queryset = Room.objects.all()
 
     if not form.is_valid():
         messages.error(request, "Please check your room and stay dates.")
@@ -334,8 +430,22 @@ def create_booking_view(request):
         messages.error(request, "Check-out must be after check-in.")
         return redirect("homepage")
 
+    selected_room = data["venue"]
+    available_room = _available_room_in_variant(selected_room, checkin.date(), checkout.date())
+    if not available_room:
+        messages.error(
+            request,
+            f"All {selected_room.get_room_type_display()} rooms for {selected_room.capacity} guest(s) are booked for those dates. Please choose another room type or different dates.",
+        )
+        return redirect(_availability_search_url(checkin, checkout, selected_room.capacity))
+    if available_room.pk != selected_room.pk:
+        messages.info(
+            request,
+            f"The selected unit is booked for those dates, so Room #{available_room.room_number} in the same class and capacity was selected.",
+        )
+
     request.session["booking_draft"] = {
-        "venue_id": data["venue"].pk,
+        "venue_id": available_room.pk,
         "booking_date": checkin.isoformat(),
         "checkout_date": checkout.isoformat(),
         "itinerary_ids": list(
@@ -367,7 +477,6 @@ def booking_user_info(request):
     room = get_object_or_404(
         Room,
         pk=draft["venue_id"],
-        is_available=True,
     )
 
     checkin = datetime.fromisoformat(draft["booking_date"])
@@ -436,7 +545,22 @@ def booking_success_view(request, reservation_number):
 # My Bookings Template
 @login_required
 def my_bookings_view(request):
-    user_bookings = Booking.objects.filter(user=request.user)
+    user_bookings = list(
+        Booking.objects.filter(user=request.user)
+        .select_related("venue")
+        .prefetch_related("itineraries")
+        .order_by("-created_at")
+    )
+
+    now = timezone.now()
+    for booking in user_bookings:
+        if booking.status.casefold() == "cancelled":
+            status = "Cancelled"
+        elif booking.status.casefold() == "completed" or booking.checkout_date <= now:
+            status = "Completed"
+        else:
+            status = "Upcoming"
+        booking.list_status = status
 
     context = {
         'recent_bookings': user_bookings,

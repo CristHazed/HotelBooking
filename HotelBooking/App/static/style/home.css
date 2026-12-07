@@ -176,6 +176,21 @@
   margin: 4px;
 }
 
+.hotel-search__field select {
+  cursor: pointer;
+}
+
+.hotel-search__message {
+  margin: 10px 0 0;
+  color: #f1dda0;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.hotel-search__message[role="alert"] {
+  color: #ffd1c8;
+}
+
 .hotel-rooms {
   padding: 82px 24px 96px;
   background: #f7f5ef;

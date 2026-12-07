@@ -36,6 +36,10 @@
             box-shadow: 0 10px 24px rgba(13, 35, 26, 0.08) !important;
         }
 
+        .room-card[hidden] {
+            display: none !important;
+        }
+
         .card-header-flex {
             display: flex;
             justify-content: space-between;
@@ -154,7 +158,7 @@
                 <div class="user-avatar-small">{{ request.user.username|slice:":1"|upper }}</div>
                 <div class="user-info-small">
                     <span class="username">{{ request.user.username }}</span>
-                    <span class="user-status">Guest Tier</span>
+                    <span class="user-status">{{ request.user.email }}</span>
                 </div>
             </div>
         </aside>
@@ -168,7 +172,6 @@
                     <h2>Your active stays and reservation history.</h2>
                 </div>
                 <div class="header-profile">
-                    <span class="notification-badge"><i class="fa-regular fa-bell"></i></span>
                     <div class="profile-pill">
                         <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
                         <span class="profile-name">{{ request.user.username }}</span>
@@ -188,10 +191,10 @@
 
             <!-- Filter Tabs -->
             <div class="tabs-container">
-                <button class="tab-btn active" data-filter="all">All Bookings (<span id="count-all">{{ recent_bookings|length }}</span>)</button>
-                <button class="tab-btn" data-filter="upcoming">Upcoming</button>
-                <button class="tab-btn" data-filter="completed">Completed</button>
-                <button class="tab-btn" data-filter="cancelled">Cancelled</button>
+                <button type="button" class="tab-btn active" data-filter="all" aria-pressed="true">All Bookings (<span id="count-all">{{ recent_bookings|length }}</span>)</button>
+                <button type="button" class="tab-btn" data-filter="upcoming" aria-pressed="false">Upcoming (<span id="count-upcoming">0</span>)</button>
+                <button type="button" class="tab-btn" data-filter="completed" aria-pressed="false">Completed (<span id="count-completed">0</span>)</button>
+                <button type="button" class="tab-btn" data-filter="cancelled" aria-pressed="false">Cancelled (<span id="count-cancelled">0</span>)</button>
             </div>
 
             <!-- Bookings Grid Container -->
@@ -199,7 +202,7 @@
             
             <div class="rooms-grid">
                 {% for booking in recent_bookings %}
-                <div class="room-card" data-status="{{ booking.status|lower }}">
+                <div class="room-card" data-status="{{ booking.list_status|lower }}">
                     <div>
                         <!-- Card Header with Title and Ref Number -->
                         <div class="card-header-flex">
@@ -231,7 +234,7 @@
                     <!-- Card Footer with Status & Action -->
                     <div class="room-footer">
                         <div>
-                            <span class="badge-available"><i class="fa-solid fa-check"></i>{{ booking.current_status }}</span>
+                            <span class="{% if booking.list_status == 'Cancelled' %}badge-booked{% else %}badge-available{% endif %}"><i class="fa-solid {% if booking.list_status == 'Cancelled' %}fa-xmark{% else %}fa-check{% endif %}"></i>{{ booking.list_status }}</span>
                         </div>
                         <a href="{% url 'confirmation' booking.reservation_number %}" class="btn-receipt">Receipt</a>
                     </div>
@@ -242,6 +245,7 @@
                     No bookings found for your account.
                 </div>
                 {% endfor %}
+                <div id="bookingFilterEmpty" hidden style="grid-column: 1 / -1; background: #ffffff; padding: 40px; border-radius: 10px; text-align: center; color: #5c756b; border: 1px solid #eae5d5;"></div>
             </div>
 
         </main>

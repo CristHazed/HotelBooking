@@ -34,7 +34,11 @@
 
             <div class="nav-actions">
               <a href="{% url 'homepage' %}" class="btn-book">Book Now</a>
+              {% if request.user.is_authenticated %}
+
+              {% else %}
               <a href="{% url 'login' %}" class="btn-auth">Log in / Sign up</a>
+              {% endif %}
             </div>
         </nav>
      </div>
@@ -46,7 +50,7 @@
         <span class="line-2"><em>Of</em> MODERN</span>
         <span class="line-3">ESCAPE</span>
       </h1>
-      <a href="#explore" class="btn-explore">Explore</a>
+      <a href="{% url 'homepage' %}#available-rooms" class="btn-explore">Explore</a>
     </main>
   </header>
 

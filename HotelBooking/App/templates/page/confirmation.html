@@ -350,7 +350,7 @@
           <a class="confirmation-button" href="{% url 'my_bookings' %}">
             View my bookings
           </a>
-            <a href="{% url 'confirmation' reservation_number=booking.reservation_number %}">View receipt</a>
+            <a class="confirmation-button confirmation-button--secondary" href="{% url 'confirmation' reservation_number=booking.reservation_number %}">View receipt</a>
           <a class="confirmation-button confirmation-button--secondary" href="{% url 'homepage' %}">
             Return home
           </a>

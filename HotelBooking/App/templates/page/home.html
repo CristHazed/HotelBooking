@@ -28,6 +28,32 @@
     </div>
   </section>
 
+  <div class="hotel-search-wrap" id="availability-search">
+    <form class="hotel-search" method="get" action="{% url 'homepage' %}" aria-label="Search room availability">
+      <label class="hotel-search__field">
+        <span>Check-in</span>
+        <input type="date" name="check_in" value="{{ check_in }}" required>
+      </label>
+      <label class="hotel-search__field">
+        <span>Check-out</span>
+        <input type="date" name="check_out" value="{{ check_out }}" required>
+      </label>
+      <label class="hotel-search__field">
+        <span>Room capacity</span>
+        <select name="capacity">
+          <option value="">Any capacity</option>
+          {% for capacity in capacities %}
+            <option value="{{ capacity }}" {% if selected_capacity == capacity|stringformat:"s" %}selected{% endif %}>{{ capacity }} guest{{ capacity|pluralize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="hotel-button hotel-button--gold" type="submit">Check availability <span aria-hidden="true">→</span></button>
+    </form>
+    {% if filter_errors %}
+      <p class="hotel-search__message" role="alert">{{ filter_errors|join:" " }}</p>
+    {% endif %}
+  </div>
+
   <section class="hotel-rooms" id="available-rooms">
     <div class="hotel-rooms__inner">
       <div class="hotel-section-heading">
@@ -56,7 +82,7 @@
           <button class="hotel-filter is-active"
                   type="button"
                   data-room-type="all">
-            <span>All available rooms</span>
+            <span>{% if date_filter_active %}All available rooms{% else %}All room types{% endif %}</span>
             <span>{{ available_rooms_count }}</span>
           </button>
 
@@ -85,7 +111,7 @@
 
         <div class="hotel-room-results">
           <div class="hotel-room-results__bar">
-            <p><strong id="visibleRoomCount">{{ rooms|length }}</strong> room options</p>
+            <p><strong id="visibleRoomCount">{{ rooms|length }}</strong> room options{% if date_filter_active %} for your dates{% endif %}</p>
           </div>
 
           <div class="hotel-room-grid" id="roomGrid">
@@ -96,7 +122,7 @@
                        data-capacity="{{ room.capacity }}"
                        data-price="{{ room.min_price }}">
                 <a class="hotel-room-card__photo"
-                   href="{% url 'room_detail' room.room_type room.capacity %}"
+                   href="{% url 'room_detail' room.room_type room.capacity %}?check_in={{ check_in }}&check_out={{ check_out }}"
                    aria-label="View {{ room.class_label }}">
                   {% with first_image=room.gallery_images.0 %}
                     {% if first_image %}
@@ -110,7 +136,7 @@
                     {% endif %}
                   {% endwith %}
                   <span class="hotel-room-card__availability">
-                    {{ room.available_count }} available
+                    {% if date_filter_active %}{{ room.available_count }} available for these dates{% else %}{{ room.available_count }} rooms in collection{% endif %}
                   </span>
                 </a>
 
@@ -132,7 +158,7 @@
                         <span>See rates and details</span>
                       {% endif %}
                     </p>
-                    <a href="{% url 'room_detail' room.room_type room.capacity %}"
+                    <a href="{% url 'room_detail' room.room_type room.capacity %}?check_in={{ check_in }}&check_out={{ check_out }}"
                        class="hotel-room-card__link">
                       View room <span aria-hidden="true">→</span>
                     </a>
@@ -208,12 +234,7 @@
     rateFilter.addEventListener("change", updateRooms);
 
     document.getElementById("resetFilters").addEventListener("click", () => {
-      selectedType = "all";
-      search.value = "";
-      rateFilter.value = "all";
-      filters.forEach((item) => item.classList.remove("is-active"));
-      document.querySelector('[data-room-type="all"]').classList.add("is-active");
-      updateRooms();
+      window.location.assign("{% url 'homepage' %}#available-rooms");
     });
 
   })();
