@@ -13,7 +13,8 @@ from .exceptions import (
     InvalidStayDurationError,
     InvalidParticipantsCount,
     InvalidRoomSelectionError,
-    OccupiedRoomBookingError
+    OccupiedRoomBookingError,
+    CancellationWindowExpiredError,
     )
 
 
@@ -330,8 +331,18 @@ class Booking(models.Model):
                 self.checkout_date = datetime.combine(self.checkout_date, time(11, 0, 0))
         super().save(*args, **kwargs)
 
+    @property
+    def can_cancel(self):
+        if self.status.casefold() in {"completed", "cancelled"}:
+            return False
+        booking_dt = self.booking_date
+        if timezone.is_naive(booking_dt):
+            booking_dt = timezone.make_aware(booking_dt)
+        return booking_dt - timezone.now() >= timedelta(hours=72)
     # Function if cancellation is requested
     def cancellation(self):
+        if not self.can_cancel:
+            raise CancellationWindowExpiredError("Bookings can only be cancelled at least 72 hours before check-in.")
         self.status = 'Cancelled'
         self.venue.release()        # release() is taken from Room object
         self.save()

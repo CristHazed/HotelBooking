@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import CustomSignUpForm
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib import messages
-from .forms import BookingForm
+from .forms import BookingForm, ProfileDetailsForm
 from django.db import IntegrityError, transaction
 from types import SimpleNamespace
 from urllib.parse import urlencode
@@ -23,7 +24,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
 from django.db.models import Count, Min, Exists, OuterRef
 from collections import defaultdict
-from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError
+from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError, CancellationWindowExpiredError
 
 from django.db.models import Q                                              # Allow for complex queries with OR conditions
 from django.utils.dateparse import parse_date                               # Parse date strings into Python date objects
@@ -642,6 +643,22 @@ def my_bookings_view(request):
     }
     return render(request, 'page/my_bookings.html', context)
 
+@login_required
+@require_POST
+def cancel_booking(request, reservation_number):
+    booking = get_object_or_404(
+        Booking,
+        reservation_number=reservation_number,
+        user=request.user,
+    )
+    try:
+        booking.cancellation()
+    except CancellationWindowExpiredError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Booking {booking.reservation_number} was successfully cancelled.")
+    return redirect("my_bookings")
+
 # Renders receipt or confirmation and the ref number
 @login_required
 def receipt(request, reservation_number):
@@ -796,7 +813,30 @@ def search_rooms(request):
 @login_required
 def profile(request):
     profile = UserProfile.objects.filter(user=request.user).first()
-
+    initial = {
+        "fullname": profile.fullname if profile and profile.fullname else request.user.get_full_name() or request.user.username,
+        "email": profile.email if profile and profile.email else request.user.email,
+        "phone": profile.phone if profile else "",
+        "username": request.user.username,
+    }
+    form = ProfileDetailsForm(request.POST or None, user=request.user, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        fullname = " ".join(form.cleaned_data["fullname"].split())
+        first_name, _, last_name = fullname.partition(" ")
+        with transaction.atomic():
+            request.user.username = form.cleaned_data["username"]
+            request.user.first_name = first_name
+            request.user.last_name = last_name
+            request.user.email = form.cleaned_data["email"]
+            request.user.save(update_fields=["username", "first_name", "last_name", "email"])
+            if profile is None:
+                profile = UserProfile(user=request.user)
+            profile.fullname = fullname
+            profile.email = form.cleaned_data["email"]
+            profile.phone = form.cleaned_data["phone"]
+            profile.save()
+        messages.success(request, "Your profile details were successfully changed.")
+        return redirect("profile")
     bookings = (
         Booking.objects
         .filter(user=request.user)
@@ -823,6 +863,7 @@ def profile(request):
 
     context = {
         "profile": profile,
+        "form": form,
         "recent_bookings": bookings[:5],
         "booking_count": bookings.count(),
         "available_room_count": Room.objects.filter(is_available=True).count(),

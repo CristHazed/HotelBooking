@@ -120,6 +120,108 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.profile-form-field label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.profile-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid rgb(215 181 47 / 40%);
+  color: var(--cream);
+  background: rgb(3 28 23 / 65%);
+  font: 12px var(--sans);
+}
+
+.profile-input:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.profile-field-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.profile-edit-hint {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.profile-save-button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 1px solid var(--gold);
+  color: #15251d;
+  background: var(--gold);
+  font: 700 11px var(--sans);
+  cursor: pointer;
+}
+
+.profile-save-button:hover {
+  border-color: var(--gold-light);
+  color: var(--cream);
+  background: transparent;
+}
+
+.profile-save-button:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.profile-flash-messages {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-flash-message {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.profile-flash-message--success {
+  color: var(--success);
+  background: rgb(185 217 189 / 8%);
+  border-color: rgb(185 217 189 / 42%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.profile-flash-message--error {
+  color: var(--danger);
+  background: rgb(240 163 160 / 8%);
+}
+
+.lux-confirm-dialog {
+  width: min(440px, calc(100vw - 36px));
+  border: 1px solid rgba(213, 179, 54, .65);
+  padding: 34px;
+  color: #f8f5e9;
+  background: linear-gradient(145deg, #103c2c, #08291f);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+  text-align: center;
+}
+.lux-confirm-dialog::backdrop { background: rgba(3, 17, 13, .76); backdrop-filter: blur(5px); }
+.lux-confirm-dialog__mark { width: 54px; height: 54px; margin: 0 auto 14px; display: grid; place-items: center; border: 1px solid #d5b336; border-radius: 50%; color: #e1bc35; font-size: 20px; }
+.lux-confirm-dialog__eyebrow { margin: 0 0 8px; color: #e1bc35; font-size: 10px; font-weight: 700; letter-spacing: .18em; }
+.lux-confirm-dialog h2 { margin: 0 0 9px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; }
+.lux-confirm-dialog > p:not(.lux-confirm-dialog__eyebrow) { margin: 0; color: rgba(248, 245, 233, .78); line-height: 1.55; }
+.lux-confirm-dialog__actions { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+.lux-confirm-dialog__actions button { min-height: 43px; padding: 0 17px; border: 1px solid #d5b336; border-radius: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.lux-confirm-dialog__cancel { color: #f8f5e9; background: transparent; }
+.lux-confirm-dialog__confirm { color: #102719; background: #d5b336; }
+.lux-confirm-dialog__actions button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 420px) { .lux-confirm-dialog__actions { flex-direction: column-reverse; } }
 
 .profile-activity-panel {
   background:

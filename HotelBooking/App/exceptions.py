@@ -28,3 +28,6 @@ class InvalidStayDurationError(HotelBookingError):
 
 class OccupiedRoomBookingError(HotelBookingError):
     pass
+
+class CancellationWindowExpiredError(HotelBookingError):
+    pass

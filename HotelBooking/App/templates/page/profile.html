@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Profile | Lushiux Hotel</title>
-  <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-profile-controls">
-  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261207-profile-controls">
+  <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-confirm-feedback">
+  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261207-confirm-feedback">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -43,6 +43,13 @@
           <h2>Your account details and activity.</h2>
         </div>
       </header>
+      {% if messages %}
+        <div class="profile-flash-messages" aria-live="polite">
+          {% for message in messages %}
+            <p class="profile-flash-message profile-flash-message--{{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{% if message.tags == 'success' %}<i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% endif %} {{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
 
       <section class="profile-identity" aria-labelledby="profile-name">
         <div class="profile-identity__avatar" aria-hidden="true">
@@ -65,24 +72,33 @@
               <h2>Personal details</h2>
             </div>
           </div>
-          <dl class="profile-details-list">
-            <div>
-              <dt>Full name</dt>
-              <dd>{% if profile and profile.fullname %}{{ profile.fullname }}{% else %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}</dd>
+          <form class="profile-edit-form" id="profileEditForm" method="post">
+            {% csrf_token %}
+            <div class="profile-details-list">
+              <div class="profile-form-field">
+                <label for="id_fullname">{{ form.fullname.label }}</label>
+                {{ form.fullname }}
+                {% for error in form.fullname.errors %}<small class="profile-field-error">{{ error }}</small>{% endfor %}
+              </div>
+              <div class="profile-form-field">
+                <label for="id_email">{{ form.email.label }}</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<small class="profile-field-error">{{ error }}</small>{% endfor %}
+              </div>
+              <div class="profile-form-field">
+                <label for="id_phone">{{ form.phone.label }}</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<small class="profile-field-error">{{ error }}</small>{% endfor %}
+              </div>
+              <div class="profile-form-field">
+                <label for="id_username">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}<small class="profile-field-error">{{ error }}</small>{% endfor %}
+              </div>
             </div>
-            <div>
-              <dt>Email address</dt>
-              <dd>{% if profile and profile.email %}{{ profile.email }}{% else %}{{ request.user.email|default:"Not provided" }}{% endif %}</dd>
-            </div>
-            <div>
-              <dt>Phone number</dt>
-              <dd>{% if profile and profile.phone %}{{ profile.phone }}{% else %}Not provided{% endif %}</dd>
-            </div>
-            <div>
-              <dt>Account username</dt>
-              <dd>{{ request.user.username }}</dd>
-            </div>
-          </dl>
+            <p class="profile-edit-hint">You’ll be asked to confirm before your changes are saved.</p>
+            <button class="profile-save-button" type="submit">Save changes</button>
+          </form>
         </article>
 
         <article class="profile-panel profile-activity-panel">
@@ -153,5 +169,38 @@
       </footer>
     </main>
   </div>
+  <dialog class="lux-confirm-dialog" id="profileConfirmDialog" aria-labelledby="profileConfirmTitle" aria-describedby="profileConfirmText">
+    <div class="lux-confirm-dialog__mark" aria-hidden="true"><i class="fa-solid fa-user-pen"></i></div>
+    <p class="lux-confirm-dialog__eyebrow">PROFILE UPDATE</p>
+    <h2 id="profileConfirmTitle">Save your changes?</h2>
+    <p id="profileConfirmText">Your updated personal details will be saved to your account.</p>
+    <div class="lux-confirm-dialog__actions">
+      <button type="button" class="lux-confirm-dialog__cancel" data-dialog-cancel>Cancel</button>
+      <button type="button" class="lux-confirm-dialog__confirm" data-dialog-confirm>Save changes</button>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const form = document.getElementById('profileEditForm');
+      const dialog = document.getElementById('profileConfirmDialog');
+      if (!form || !dialog) return;
+      let approved = false;
+      form.addEventListener('submit', (event) => {
+        if (approved) return;
+        event.preventDefault();
+        dialog.showModal();
+      });
+      dialog.querySelector('[data-dialog-cancel]').addEventListener('click', () => {
+        form.reset();
+        dialog.close();
+      });
+      dialog.addEventListener('cancel', () => form.reset());
+      dialog.querySelector('[data-dialog-confirm]').addEventListener('click', () => {
+        approved = true;
+        dialog.close();
+        form.requestSubmit();
+      });
+    })();
+  </script>
 </body>
 </html>

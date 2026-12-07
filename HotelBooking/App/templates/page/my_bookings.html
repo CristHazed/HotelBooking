@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lushiux Hotel - My Bookings</title>
-    <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-sidebar-fonts">
+    <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-confirm-feedback">
     <!-- Google Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <script src="{% static 'JSFile/my_bookings.js' %}?v=20261207-sidebar-fonts" defer></script>
+    <script src="{% static 'JSFile/my_bookings.js' %}?v=20261207-confirm-feedback" defer></script>
 </head>
 <body>
 
@@ -56,6 +56,20 @@
                 </div>
             </header>
 
+            {% if messages %}
+              <div class="booking-flash-messages" aria-live="polite">
+                {% for message in messages %}
+                  <p class="booking-flash-message booking-flash-message--{{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+                    {% if message.tags == 'success' %}
+                      <span class="booking-success-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                      <span class="booking-success-copy"><strong>Cancellation successful</strong><span>{{ message }}</span></span>
+                    {% else %}
+                      {{ message }}
+                    {% endif %}
+                  </p>
+                {% endfor %}
+              </div>
+            {% endif %}
             <!-- Bookings Overview Banner -->
             <section class="welcome-banner">
                 <div class="banner-text">
@@ -109,6 +123,18 @@
                         </div>
                     </div>
 
+                    {% if booking.can_cancel %}
+                    <div class="booking-cancel-row">
+                        <form method="post" action="{% url 'cancel_booking' booking.reservation_number %}" data-cancel-booking-form>
+                            {% csrf_token %}
+                            <button class="booking-cancel-button" type="submit" aria-label="Cancel booking {{ booking.reservation_number }}">
+                                <i class="fa-solid fa-ban" aria-hidden="true"></i> Cancel booking
+                            </button>
+                        </form>
+                    </div>
+                    {% elif booking.list_status != 'Cancelled' and booking.list_status != 'Completed' %}
+                    <p class="booking-cancellation-note">Cancellation is available until 72 hours before check-in.</p>
+                    {% endif %}
                     <!-- Card Footer with Status & Action -->
                     <div class="room-footer">
                         <div>
@@ -129,5 +155,42 @@
         </main>
     </div>
 
+    <dialog class="lux-confirm-dialog lux-confirm-dialog--danger" id="bookingCancelDialog" aria-labelledby="bookingCancelTitle" aria-describedby="bookingCancelText">
+        <div class="lux-confirm-dialog__mark" aria-hidden="true"><i class="fa-solid fa-calendar-xmark"></i></div>
+        <p class="lux-confirm-dialog__eyebrow">RESERVATION CANCELLATION</p>
+        <h2 id="bookingCancelTitle">Cancel this booking?</h2>
+        <p id="bookingCancelText">This will cancel your reservation. You can’t undo this action.</p>
+        <div class="lux-confirm-dialog__actions">
+            <button type="button" class="lux-confirm-dialog__cancel" data-dialog-cancel>Keep booking</button>
+            <button type="button" class="lux-confirm-dialog__confirm" data-dialog-confirm>Cancel booking</button>
+        </div>
+    </dialog>
+    <script>
+        (() => {
+            const dialog = document.getElementById('bookingCancelDialog');
+            if (!dialog) return;
+            let pendingForm = null;
+            let approved = false;
+            document.querySelectorAll('[data-cancel-booking-form]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    if (approved) return;
+                    event.preventDefault();
+                    pendingForm = form;
+                    dialog.showModal();
+                });
+            });
+            dialog.querySelector('[data-dialog-cancel]').addEventListener('click', () => {
+                pendingForm = null;
+                dialog.close();
+            });
+            dialog.addEventListener('cancel', () => { pendingForm = null; });
+            dialog.querySelector('[data-dialog-confirm]').addEventListener('click', () => {
+                if (!pendingForm) return;
+                approved = true;
+                dialog.close();
+                pendingForm.requestSubmit();
+            });
+        })();
+    </script>
 </body>
 </html>
