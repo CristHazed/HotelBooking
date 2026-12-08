@@ -349,7 +349,10 @@
                             <span class="badge-booked">Booked</span>
                         {% endif %}
                     </div>
-                    <a href="{% url 'toggle_room' room.id %}" class="btn-action">Toggle Status</a>
+                    <form method="post" action="{% url 'toggle_room' room.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-action">Toggle Status</button>
+                    </form>
                 </div>
             </div>
             {% empty %}
