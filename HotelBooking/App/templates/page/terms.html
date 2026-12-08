@@ -1,0 +1,302 @@
+{% extends "page/base.html" %}
+{% load static %}
+
+{% block title %}Terms &amp; Conditions · Lushiux Hotel{% endblock %}
+{% block main_class %}booking-flow-main{% endblock %}
+
+{% block extra_head %}
+<style>
+  .terms-page {
+    --forest: #082e22;
+    --forest-deep: #052319;
+    --gold: #ddbd52;
+    --gold-light: #f1dda0;
+    --cream: #f5f1e5;
+    --muted: #bdc9bd;
+
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: none;
+    margin-left: -50vw;
+    overflow: hidden;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(54, 111, 74, .32), transparent 34rem),
+      linear-gradient(150deg, var(--forest), var(--forest-deep));
+  }
+
+  .terms-page *,
+  .terms-page *::before,
+  .terms-page *::after {
+    box-sizing: border-box;
+  }
+
+  .terms-page__inner {
+    width: min(1140px, calc(100% - 56px));
+    margin: 0 auto;
+    padding: 32px 0 80px;
+  }
+
+  .terms-page__back {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 22px;
+    color: var(--gold-light);
+    font-size: .82rem;
+    text-decoration: none;
+  }
+
+  .terms-page__back:hover {
+    color: #fff;
+  }
+
+  .terms-hero {
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(221, 189, 82, .38);
+  }
+
+  .terms-eyebrow {
+    margin: 0 0 10px;
+    color: var(--gold);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .terms-hero h1 {
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(2.5rem, 5vw, 4.3rem)/.96 "Cormorant Garamond", Georgia, serif;
+  }
+
+  .terms-hero h1 em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  .terms-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  .terms-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+    margin-top: 34px;
+  }
+
+  .terms-toc {
+    position: sticky;
+    top: 24px;
+    padding: 22px;
+    border: 1px solid rgba(221, 189, 82, .42);
+    background: rgba(10, 53, 39, .85);
+  }
+
+  .terms-toc h2 {
+    margin: 0 0 14px;
+    color: var(--gold-light);
+    font: 600 1.25rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .terms-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .terms-toc a {
+    color: #d1dbd1;
+    font-size: .82rem;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+
+  .terms-toc a:hover {
+    color: var(--gold-light);
+  }
+
+  .terms-sections {
+    display: grid;
+    gap: 20px;
+  }
+
+  .terms-card {
+    padding: clamp(22px, 3vw, 30px);
+    border: 1px solid rgba(221, 189, 82, .38);
+    background: rgba(13, 62, 45, .78);
+  }
+
+  .terms-card h2 {
+    margin: 0 0 12px;
+    color: var(--cream);
+    font: 500 1.8rem "Cormorant Garamond", Georgia, serif;
+  }
+
+  .terms-card p {
+    margin: 0 0 12px;
+    color: #d7e1d7;
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+
+  .terms-card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .terms-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: #d7e1d7;
+    font-size: .9rem;
+    line-height: 1.75;
+  }
+
+  .terms-card li + li {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 820px) {
+    .terms-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .terms-toc {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .terms-page__inner {
+      width: calc(100% - 32px);
+      padding-top: 20px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terms-page">
+  <div class="terms-page__inner">
+    <a class="terms-page__back" href="{% url 'homepage' %}">
+      <span aria-hidden="true">←</span> Back to suites
+    </a>
+
+    <header class="terms-hero">
+      <p class="terms-eyebrow">Guest Policies &amp; Sanctuary Guidelines</p>
+      <h1>Terms &amp; <em>Conditions.</em></h1>
+      <div class="terms-hero__meta">
+        <span>Lushiux Hotel - Highland Canopy Ridge, Cebu Mountains</span>
+        <span>Effective Date: December 2026</span>
+      </div>
+    </header>
+
+    <div class="terms-layout">
+      <aside class="terms-toc" aria-label="Policy sections">
+        <h2>Contents</h2>
+        <ul>
+          <li><a href="#reservations">01 · Reservations &amp; Confirmation</a></li>
+          <li><a href="#checkin">02 · Check-In &amp; Check-Out</a></li>
+          <li><a href="#occupancy">03 · Occupancy &amp; Extra Guests</a></li>
+          <li><a href="#experiences">04 · Curated Experiences &amp; Packs</a></li>
+          <li><a href="#cancellations">05 · Cancellations &amp; Modifications</a></li>
+          <li><a href="#conduct">06 · Sanctuary Conduct &amp; Privacy</a></li>
+        </ul>
+      </aside>
+
+      <div class="terms-sections">
+        <section id="reservations" class="terms-card">
+          <p class="terms-eyebrow">01 · Booking &amp; Payment</p>
+          <h2>Reservations &amp; Confirmation</h2>
+          <p>
+            All suite reservations made through Lushiux Hotel require a registered guest profile
+            and valid contact information. A booking is officially confirmed once payment is
+            completed and a unique reservation reference number is issued.
+          </p>
+          <ul>
+            <li>Displayed nightly rates apply per suite for the selected check-in and check-out dates.</li>
+            <li>Guests must present their reservation number and valid government-issued identification upon arrival.</li>
+          </ul>
+        </section>
+
+        <section id="checkin" class="terms-card">
+          <p class="terms-eyebrow">02 · Arrival &amp; Departure</p>
+          <h2>Check-In &amp; Check-Out</h2>
+          <p>
+            To allow our housekeeping team to prepare each sanctuary to Lushiux standards, standard
+            arrival and departure schedules apply to all stays:
+          </p>
+          <ul>
+            <li><strong>Standard Check-In:</strong> From 2:00 PM onward.</li>
+            <li><strong>Standard Check-Out:</strong> Until 11:00 AM on the scheduled departure date.</li>
+            <li>Early check-in or late check-out requests are subject to suite availability and prior concierge approval.</li>
+          </ul>
+        </section>
+
+        <section id="occupancy" class="terms-card">
+          <p class="terms-eyebrow">03 · Suite Capacity</p>
+          <h2>Occupancy &amp; Extra Guests</h2>
+          <p>
+            Each suite tier has a designated base guest capacity and a maximum allowable extra-guest limit
+            to preserve comfort, safety, and tranquility across the property.
+          </p>
+          <ul>
+            <li>Guests exceeding the included base occupancy incur the applicable nightly extra-guest fee.</li>
+            <li>Total guests per suite may not exceed the maximum capacity stated on the suite detail page.</li>
+          </ul>
+        </section>
+
+        <section id="experiences" class="terms-card">
+          <p class="terms-eyebrow">04 · Canopy Itineraries</p>
+          <h2>Curated Experiences &amp; Packs</h2>
+          <p>
+            Optional adventure, wellness, dining, and leisure packs added during booking are scheduled
+            in coordination with our Highland Canopy concierge team.
+          </p>
+          <ul>
+            <li>Outdoor activities (such as stargazing, canopy expeditions, and ridge treks) may be rescheduled if mountain weather conditions pose safety risks.</li>
+            <li>Participant counts selected during checkout determine final experience pricing.</li>
+          </ul>
+        </section>
+
+        <section id="cancellations" class="terms-card">
+          <p class="terms-eyebrow">05 · Changes &amp; Refunds</p>
+          <h2>Cancellations &amp; Modifications</h2>
+          <p>
+            Guests may view or cancel eligible upcoming reservations directly through the
+            <strong>My Bookings</strong> portal prior to check-in.
+          </p>
+          <ul>
+            <li>Cancellations requested at least 48 hours before check-in release the reserved suite without penalty.</li>
+            <li>No-shows or same-day cancellations may forfeit the first night’s room charge.</li>
+          </ul>
+        </section>
+
+        <section id="conduct" class="terms-card">
+          <p class="terms-eyebrow">06 · Property Care &amp; Data</p>
+          <h2>Sanctuary Conduct &amp; Privacy</h2>
+          <p>
+            Lushiux Hotel is a smoke-free highland sanctuary. Guests are responsible for any damage
+            caused to suite furnishings or equipment beyond normal wear during their stay.
+          </p>
+          <p>
+            Personal details collected during registration and reservation are used strictly to manage
+            your stay and will never be shared with unauthorized third parties.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
