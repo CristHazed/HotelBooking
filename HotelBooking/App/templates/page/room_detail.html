@@ -728,7 +728,7 @@
 
           <div class="room-info__availability">
             <span>{% if date_filter_active %}{{ available_count }} available for these dates{% else %}{{ available_count }} room{% if available_count != 1 %}s{% endif %} in collection{% endif %}</span>
-            <span>Maximum guests: {{ capacity }}</span>
+          <span>Maximum guests: {{ maximum_guest_count }}</span>
             <span>Extra guests: {{ extra_guest_count }}</span>
             <span>Sample unit: #{{ sample_room.room_number }}</span>
           </div>
@@ -921,7 +921,7 @@
           const blocked = unavailableDates.has(cellDate);
           const isPast = cellDate < today;
           const canCheckoutAtBoundary =
-            blocked && checkin.value && cellDate > checkin.value && !checkout.value;
+            blocked && checkin.value && cellDate > checkin.value && (!checkout.value || cellDate === checkout.value);
           const button = document.createElement("button");
           button.type = "button";
           button.className = "room-availability-calendar__day";
@@ -968,7 +968,10 @@
           if (selectedRoomId) selectedRoomId.value = roomSelect.value;
           if (legendRoom && option) legendRoom.textContent = option.textContent.replace("Room #", "");
           unavailableDates = new Set(unavailableByRoom[roomSelect.value] || []);
-          if (checkin.value && hasBlockedNight(checkin.value, checkout.value || checkin.value + "9999")) {
+          if (checkin.value && (
+            unavailableDates.has(checkin.value) ||
+            (checkout.value && hasBlockedNight(checkin.value, checkout.value))
+          )) {
             checkin.value = "";
             checkout.value = "";
             setMessage("Dates cleared. Red dates are booked for the selected room.");
