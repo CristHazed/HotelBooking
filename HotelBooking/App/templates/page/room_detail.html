@@ -755,7 +755,7 @@
                   View booked dates for room
                   <select id="availabilityRoomSelect">
                     {% for room in variant_rooms %}
-                      <option value="{{ room.pk }}" {% if room.pk == sample_room.pk %}selected{% endif %}>Room #{{ room.room_number }}</option>
+                      <option value="{{ room.pk }}" {% if room.pk == sample_room.pk %}selected{% endif %}>Room : {{ room.room_number }}</option>
                     {% endfor %}
                   </select>
                 </label>

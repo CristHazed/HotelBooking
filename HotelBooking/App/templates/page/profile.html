@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Profile | Lushiux Hotel</title>
   <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-confirm-feedback">
-  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261207-confirm-feedback">
+  <link rel="stylesheet" href="{% static 'style/profile.css' %}?v=20261208-profile-edit">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
   <div class="dashboard-container">
     <aside class="sidebar">
-      <a class="brand profile-brand" href="{% url 'landing' %}">
+      <a class="brand profile-brand" href="{% url 'homepage' %}">
         <img class="brand-logo" src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="">
         <span class="brand-text"><h1>LUSHIUX</h1><p>HOTEL</p></span>
       </a>
@@ -71,8 +71,11 @@
               <p class="profile-eyebrow">ACCOUNT</p>
               <h2>Personal details</h2>
             </div>
+            <button class="profile-edit-button" id="profileEditButton" type="button" aria-label="Edit personal details" title="Edit personal details" {% if profile_edit_mode %}hidden{% endif %}>
+              <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            </button>
           </div>
-          <form class="profile-edit-form" id="profileEditForm" method="post">
+          <form class="profile-edit-form" id="profileEditForm" method="post" data-edit-mode="{{ profile_edit_mode|yesno:'true,false' }}">
             {% csrf_token %}
             <div class="profile-details-list">
               <div class="profile-form-field">
@@ -97,7 +100,10 @@
               </div>
             </div>
             <p class="profile-edit-hint">You’ll be asked to confirm before your changes are saved.</p>
-            <button class="profile-save-button" type="submit">Save changes</button>
+            <div class="profile-edit-actions">
+              <button class="profile-cancel-button" id="profileCancelEdit" type="button" {% if not profile_edit_mode %}hidden{% endif %}>Cancel</button>
+              <button class="profile-save-button" id="profileSaveButton" type="submit" {% if not profile_edit_mode %}hidden{% endif %}>Save changes</button>
+            </div>
           </form>
         </article>
 
@@ -184,7 +190,25 @@
       const form = document.getElementById('profileEditForm');
       const dialog = document.getElementById('profileConfirmDialog');
       if (!form || !dialog) return;
+      const editButton = document.getElementById('profileEditButton');
+      const saveButton = document.getElementById('profileSaveButton');
+      const cancelEditButton = document.getElementById('profileCancelEdit');
+      const fields = form.querySelectorAll('.profile-input');
       let approved = false;
+
+      editButton?.addEventListener('click', () => {
+        fields.forEach((field) => {
+          field.readOnly = false;
+          field.removeAttribute('aria-readonly');
+        });
+        editButton.hidden = true;
+        saveButton.hidden = false;
+        cancelEditButton.hidden = false;
+        fields[0]?.focus();
+      });
+
+      cancelEditButton?.addEventListener('click', () => window.location.reload());
+
       form.addEventListener('submit', (event) => {
         if (approved) return;
         event.preventDefault();

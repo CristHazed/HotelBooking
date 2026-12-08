@@ -577,6 +577,42 @@ details.inclusions[open] summary {
   }
 }
 
+/* Responsive safeguards shared by every page extending page/base.html. */
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  main:not(.booking-flow-main) {
+    padding: 24px 16px 42px;
+  }
+
+  .booking-flow-main > .alert {
+    width: calc(100% - 32px);
+  }
+
+  .shared-landing-footer .footer-hours {
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .shared-landing-footer .footer-info-block,
+  .shared-landing-footer .footer-info-block p,
+  .shared-landing-footer .footer-info-block a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
 .header-profile {
     display: flex;
     align-items: center;

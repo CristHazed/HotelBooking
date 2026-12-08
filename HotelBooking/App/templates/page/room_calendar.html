@@ -1,10 +1,25 @@
 {% extends "admin/base_site.html" %}
 
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .room-calendar-admin { width: min(920px, 100%); }
+    .room-calendar-admin__month { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .room-calendar-admin__table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; margin-bottom: 24px; }
+    @media (max-width: 600px) {
+      .room-calendar-admin__month { gap: 6px; }
+      .room-calendar-admin__month h2 { font-size: 1.15rem; text-align: center; }
+      .room-calendar-admin__table th,
+      .room-calendar-admin__table td { padding: 7px 2px !important; font-size: .68rem; }
+    }
+  </style>
+{% endblock %}
+
 {% block content %}
-<div style="max-width: 920px;">
+<div class="room-calendar-admin">
   <form method="get" style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
     <label for="room-select"><strong>Choose Room:</strong></label>
-    <select id="room-select" name="room" onchange="this.form.submit()" style="min-width: 300px; padding: 6px;">
+    <select id="room-select" name="room" onchange="this.form.submit()" style="width: min(100%, 380px); min-width: 0; padding: 6px;">
       {% for r in rooms %}
         <option value="{{ r.id }}" {% if selected_room and r.id == selected_room.id %}selected{% endif %}>
           Room {{ r.room_number }} – {{ r.name }} ({{ r.room_type }})
@@ -16,13 +31,13 @@
   </form>
 
   {% if selected_room %}
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <div class="room-calendar-admin__month">
       <a class="button" href="?room={{ selected_room.id }}&year={{ prev_year }}&month={{ prev_month }}">← Prev Month</a>
       <h2 style="margin: 0;">{{ month_name }} · {{ selected_room.name }}</h2>
       <a class="button" href="?room={{ selected_room.id }}&year={{ next_year }}&month={{ next_month }}">Next Month →</a>
     </div>
 
-    <table style="width: 100%; border-collapse: collapse; text-align: center; margin-bottom: 24px;">
+    <table class="room-calendar-admin__table">
       <thead>
         <tr>
           <th style="padding: 8px; border: 1px solid var(--border-color);">Sun</th>

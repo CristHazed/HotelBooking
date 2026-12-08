@@ -66,9 +66,13 @@ class ProfileDetailsForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "profile-input", "autocomplete": "username"}),
     )
 
-    def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, user=None, edit_mode=False, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+        if not edit_mode:
+            for field in self.fields.values():
+                field.widget.attrs["readonly"] = "readonly"
+                field.widget.attrs["aria-readonly"] = "true"
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
