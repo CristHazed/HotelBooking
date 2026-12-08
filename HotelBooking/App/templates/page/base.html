@@ -23,13 +23,8 @@
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Open menu">Menu</button>
       <ul class="nav-links" id="siteNav">
         <li><a href="{% url 'homepage' %}">Home</a></li>
-<<<<<<< HEAD
-        <li><a href="{% url 'about' %}">About us</a></li>
-        <li><a href="{% url 'homepage' %}#available-rooms">Suites</a></li>
-=======
         <li><a href="{% url 'landing' %}#about">About us</a></li>
         <li><a href="{% url 'landing' %}#suites">Suites</a></li>
->>>>>>> 2cb6d09 (minor changes to extra guests and receipt sizing)
         <li><a href="{% url 'base' %}">Experiences</a></li>
         <li><a href="{% url 'landing' %}#contact">Contact us</a></li>
         {% if request.user.is_authenticated %}<li><a href="{% url 'my_bookings' %}">My bookings</a></li>{% endif %}
