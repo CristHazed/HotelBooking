@@ -41,7 +41,7 @@ class Room(models.Model):
     room_number = models.IntegerField(default=200)                                              # Room number
     room_type = models.CharField(max_length=50, choices=ROOM_TYPES, default='Standard')         # ROOM_TYPES
     capacity = models.IntegerField()                                                            # Capacity (1-4)
-    extra_guest = models.IntegerField(default=0, editable=False)
+    extra_guest = models.IntegerField(default=0, editable=False)                                # Extra guest count
     is_available = models.BooleanField(default=True)                                            # Room availability
     price_per_night = models.IntegerField(default=0)                                            # Room Price
     room_description = models.TextField(max_length=5000, default='Failed to load description')  # Room Description
