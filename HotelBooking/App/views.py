@@ -464,7 +464,6 @@ def payment(request):
                 checkout_date=checkout,
                 status="Confirmed",
                 total_cost=int(costs["estimated_total"]),
-                guest_count=guest_count,
                 itinerary_participants={
                     str(item.pk): item.selected_participants for item in selected_itineraries
                 },
