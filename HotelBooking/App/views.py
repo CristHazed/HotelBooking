@@ -9,6 +9,8 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import IntegrityError, transaction
+from collections import defaultdict
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Exists, F, Min, OuterRef, Q
 from django.db.models import Count, Exists, F, Min, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,24 +20,16 @@ from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from django.contrib.admin.views.decorators import staff_member_required
-from .forms import BookingForm, CustomSignUpForm, ProfileDetailsForm
-from .models import Booking, Itinerarie, Room, RoomVariantImage, UserProfile
-from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
-from django.db.models import Count, Min
-from collections import defaultdict
 from .exceptions import (
+    CancellationWindowExpiredError,
+    HotelBookingError,
     InvalidPackError,
     InvalidPackQuantityError,
-    InvalidStayDurationError,
     InvalidParticipantsCount,
-    HotelBookingError,
-    CancellationWindowExpiredError,
+    InvalidStayDurationError,
 )
-
-from django.db.models import Exists, OuterRef, Q                            # Allow for complex queries with OR conditions
-from django.utils.dateparse import parse_date                               # Parse date strings into Python date objects
-from django.utils import timezone                                           # Handle timezone-aware datetime objects
+from .forms import BookingForm, CustomSignUpForm, ProfileDetailsForm
+from .models import Booking, Itinerarie, Room, RoomVariantImage, UserProfile
 
 # Create your views here.
 
@@ -398,8 +392,6 @@ def payment(request):
     if not draft or not guest:
         messages.error(request, "Complete your room and guest details first.")
         return redirect("homepage")
-    
-    guest_count = int(draft.get("guest_count", 1))
 
     room = get_object_or_404(Room, pk=draft.get("venue_id"))
     try:
@@ -445,25 +437,15 @@ def payment(request):
                 draft["venue_id"] = room.pk
                 request.session["booking_draft"] = draft
 
-            itineraries = list(
-                Itinerarie.objects.filter(
-                    pk__in=draft.get("itinerary_ids", [])
-                )
-            )
-
-            nights = max((checkout.date() - checkin.date()).days, 1)
-            room_total_with_extra = room.calculate_rate(nights, guest_count)
-            itinerary_subtotal = sum(item.price for item in itineraries)
-            total = room_total_with_extra + itinerary_subtotal
-
+            costs = _stay_cost_context(room, checkin, checkout, guest_count, selected_itineraries)
             booking = Booking.objects.create(
                 user=request.user,
                 venue=room,
-                guest_count=guest_count,
                 booking_date=checkin,
                 checkout_date=checkout,
                 status="Confirmed",
                 total_cost=int(costs["estimated_total"]),
+                guest_count=guest_count,
                 itinerary_participants={
                     str(item.pk): item.selected_participants for item in selected_itineraries
                 },
@@ -475,27 +457,7 @@ def payment(request):
 
         request.session.pop("booking_draft", None)
         request.session.pop("booking_guest", None)
-
-        return redirect("booking_success",reservation_number=booking.reservation_number)
-
-    # GET request: display the demo payment screen and booking summary.
-    room = get_object_or_404(
-        Room,
-        pk=draft["venue_id"],
-    )
-
-    checkin = datetime.fromisoformat(draft["booking_date"])
-    checkout = datetime.fromisoformat(draft["checkout_date"])
-    selected_itineraries = Itinerarie.objects.filter(
-        pk__in=draft.get("itinerary_ids", [])
-    )
-
-    nights = max((checkout.date() - checkin.date()).days, 1)
-    room_subtotal = room.price_per_night * nights
-    room_total_with_extra = room.calculate_rate(nights, guest_count)
-    extra_guest_fee = room_total_with_extra - room_subtotal
-    itinerary_subtotal = sum(item.price for item in selected_itineraries)
-    estimated_total = room_subtotal + itinerary_subtotal
+        return redirect("booking_success", reservation_number=booking.reservation_number)
 
     booking_summary = SimpleNamespace(
         venue=room,
@@ -508,10 +470,7 @@ def payment(request):
     return render(request, "page/payment_page.html", {
         "booking": booking_summary,
         "selected_itineraries": selected_itineraries,
-        "room_subtotal": room_subtotal,
-        "extra_guest_fee": extra_guest_fee,
-        "itinerary_subtotal": itinerary_subtotal,
-        "estimated_total": estimated_total,
+        **costs,
         "guest": guest,
         "guest_count": guest_count,
         "demo_payment": True,
@@ -733,6 +692,11 @@ def base(request):
         "itinerary_participants": draft.get("itinerary_participants", {}),
     }
     return render(request, "page/packs.html", context)
+
+
+# helps Route staff to manual booking for walk in customers
+def manual_book(request):
+    return render(request, "page/manual_book.html")
 
 def terms(request):
     return render(request, "page/terms.html")
