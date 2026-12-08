@@ -125,8 +125,30 @@ body {
 }
 
 .about-scroll-section {
-    padding-bottom: 64px;
+    padding-bottom: 54px;
     scroll-margin-top: 48px;
+}
+
+.brand {
+    margin-left: 500px;
+}
+
+.brand-logo {
+  width: 64px;
+  height: auto;
+  object-fit: contain;
+  justify-items: start;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.brand-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.28em;
+  font-weight: 400;
+  color: #d8b836;
+  margin-left: -60px;
 }
 
 /* 1. Tablet (1024px and below) */

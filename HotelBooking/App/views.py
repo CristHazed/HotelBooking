@@ -688,6 +688,11 @@ def base(request):
     }
     return render(request, "page/packs.html", context)
 
+def terms(request):
+    return render(request, "page/terms.html")
+
+def about(request):
+    return render(request, "page/about.html")
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
