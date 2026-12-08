@@ -1,34 +1,29 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.contrib.auth.forms import AuthenticationForm
-from .forms import CustomSignUpForm
-from django.contrib.auth import login
-from django.contrib.auth.models import User
-from django.contrib import messages
-from .forms import BookingForm, ProfileDetailsForm
-from django.db import IntegrityError, transaction
+from collections import defaultdict
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from urllib.parse import urlencode
-from datetime import datetime, timedelta
+
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
+from django.db.models import Count, Exists, Min, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-from django.contrib.admin.views.decorators import staff_member_required
-from .models import UserProfile, Room, Booking, RoomVariantImage, Itinerarie
-from django.db.models import Count, Min, Exists, OuterRef
-from collections import defaultdict
-from .exceptions import InvalidPackError, InvalidPackQuantityError, InvalidStayDurationError, InvalidParticipantsCount, HotelBookingError, CancellationWindowExpiredError
-
-from django.db.models import Q                                              # Allow for complex queries with OR conditions
-from django.utils.dateparse import parse_date                               # Parse date strings into Python date objects
-from django.utils import timezone                                           # Handle timezone-aware datetime objects
+from .exceptions import (
+    CancellationWindowExpiredError,
+    InvalidParticipantsCount,
+    InvalidStayDurationError,
+)
+from .forms import BookingForm, CustomSignUpForm, ProfileDetailsForm
+from .models import Booking, Itinerarie, Room, RoomVariantImage, UserProfile
 
 # Create your views here.
 
@@ -109,7 +104,8 @@ def room_detail(request, room_type, capacity):
         for day, room_ids in booked_room_ids_by_date.items()
         if day >= timezone.localdate() and len(room_ids) >= variant_room_count
     )
-
+
+
     room_unavailable_dates = {
         str(room.pk): sorted(
             day.isoformat() for day, room_ids in booked_room_ids_by_date.items()
@@ -567,16 +563,24 @@ def booking_user_info(request):
         guest_count=guest_count,
     )
 
+    profile = UserProfile.objects.filter(user=request.user).only("fullname", "email", "phone").first()
+    guest_details = {
+        "first_name": (profile.fullname if profile and profile.fullname else "") or request.user.get_full_name() or request.user.username,
+        "last_name": request.user.username,
+        "email": request.user.email or (profile.email if profile else ""),
+        "phone": profile.phone if profile else "",
+        "preferences": "",
+    }
+    saved_guest = request.session.get("booking_guest", {})
+    guest_details.update({key: saved_guest[key] for key in guest_details if saved_guest.get(key)})
+
     if request.method == "POST":
         guest = {
-            "first_name": request.POST.get("first_name", "").strip(),
-            "last_name": request.POST.get("last_name", "").strip(),
-            "email": request.POST.get("email", "").strip(),
-            "phone": request.POST.get("phone", "").strip(),
-            "country": request.POST.get("country", "").strip(),
-            "preferences": request.POST.get("preferences", "").strip(),
+            key: request.POST.get(key, "").strip()
+            for key in guest_details
         }
-        if not all(guest[key] for key in ("first_name", "last_name", "email", "phone", "country")):
+        guest_details = guest
+        if not all(guest[key] for key in ("first_name", "last_name", "email", "phone")):
             messages.error(request, "Complete the required guest details before continuing.")
         else:
             request.session["booking_guest"] = guest
@@ -587,10 +591,8 @@ def booking_user_info(request):
         "selected_itineraries": selected_itineraries,
         **costs,
         "guest_count": guest_count,
+        "guest_details": guest_details,
     })
-
-def user_auth_before_book(request):
-    return render(request, 'page/user_auth.html')
 
 
 def _saved_booking_details(booking):
@@ -686,9 +688,6 @@ def base(request):
     }
     return render(request, "page/packs.html", context)
 
-
-def packs(request):
-    return base(request)
 
 # helps Route staff to manual booking for walk in customers
 def manual_book(request):
@@ -819,7 +818,13 @@ def profile(request):
         "phone": profile.phone if profile else "",
         "username": request.user.username,
     }
-    form = ProfileDetailsForm(request.POST or None, user=request.user, initial=initial)
+    profile_edit_mode = request.method == "POST"
+    form = ProfileDetailsForm(
+        request.POST or None,
+        user=request.user,
+        edit_mode=profile_edit_mode,
+        initial=initial,
+    )
     if request.method == "POST" and form.is_valid():
         fullname = " ".join(form.cleaned_data["fullname"].split())
         first_name, _, last_name = fullname.partition(" ")
@@ -864,6 +869,7 @@ def profile(request):
     context = {
         "profile": profile,
         "form": form,
+        "profile_edit_mode": profile_edit_mode,
         "recent_bookings": bookings[:5],
         "booking_count": bookings.count(),
         "available_room_count": Room.objects.filter(is_available=True).count(),

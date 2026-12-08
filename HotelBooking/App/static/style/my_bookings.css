@@ -191,6 +191,10 @@ a:focus-visible {
   padding: clamp(20px, 3vw, 38px);
 }
 
+a {
+  text-decoration: none;
+}
+
 .top-header {
   display: flex;
   align-items: flex-start;
@@ -665,9 +669,11 @@ a:focus-visible {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .dashboard-container {
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
   }
 
   .sidebar {
@@ -705,7 +711,9 @@ a:focus-visible {
   }
 
   .main-content {
+    width: 100%;
     max-width: none;
+    min-width: 0;
     padding: 18px 14px 28px;
   }
 

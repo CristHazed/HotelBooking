@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lushiux Hotel - My Bookings</title>
-    <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261207-confirm-feedback">
+    <link rel="stylesheet" href="{% static 'style/my_bookings.css' %}?v=20261208-my-bookings-layout">
     <!-- Google Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -17,13 +17,13 @@
     <div class="dashboard-container">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
-            <div class="brand">
+            <a class="brand profile-brand" href="{% url 'homepage' %}">
                 <img class="brand-logo" src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="">
                 <div class="brand-text">
                     <h1>LUSHIUX</h1>
                     <p>HOTEL</p>
                 </div>
-            </div>
+            </a>
 
             <div class="nav-section-title">YOUR SPACE</div>
             <nav class="nav-links">

@@ -95,6 +95,29 @@
   font: 500 21px/1.1 var(--serif);
 }
 
+.profile-edit-button {
+  display: inline-grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-edit-button:hover {
+  color: #15251d;
+  background: var(--gold);
+}
+
+.profile-edit-button:focus-visible,
+.profile-cancel-button:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
 .profile-details-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -142,6 +165,11 @@
   outline-offset: 2px;
 }
 
+.profile-input[readonly] {
+  cursor: default;
+  opacity: .82;
+}
+
 .profile-field-error {
   display: block;
   margin-top: 4px;
@@ -163,6 +191,33 @@
   background: var(--gold);
   font: 700 11px var(--sans);
   cursor: pointer;
+}
+
+.profile-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.profile-save-button[hidden],
+.profile-cancel-button[hidden],
+.profile-edit-button[hidden] {
+  display: none;
+}
+
+.profile-cancel-button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 1px solid var(--line);
+  color: var(--cream);
+  background: transparent;
+  font: 700 11px var(--sans);
+  cursor: pointer;
+}
+
+.profile-cancel-button:hover {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
 }
 
 .profile-save-button:hover {
