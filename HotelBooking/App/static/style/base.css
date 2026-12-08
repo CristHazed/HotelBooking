@@ -1,6 +1,16 @@
 /* Lushiux Hotel: global styles. Every page extends base.html, which loads this. */
 
 :root {
+
+  --forest: #082e22;
+  --forest-dark: #041d16;
+  --forest-mid: #104633;
+  --gold: #d8b83f;
+  --gold-light: #f0dc91;
+  --cream: #f5f1e5;
+  --ink: #17231c;
+  --muted: #718076;
+  --line: #e4e7df;
   --sage: #D9E3CD;     /* page background */
   --forest: #1D2B22;   /* text, hero */
   --green: #3A4A2F;    /* buttons, links */
@@ -567,6 +577,42 @@ details.inclusions[open] summary {
   }
 }
 
+/* Responsive safeguards shared by every page extending page/base.html. */
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  main:not(.booking-flow-main) {
+    padding: 24px 16px 42px;
+  }
+
+  .booking-flow-main > .alert {
+    width: calc(100% - 32px);
+  }
+
+  .shared-landing-footer .footer-hours {
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .shared-landing-footer .footer-info-block,
+  .shared-landing-footer .footer-info-block p,
+  .shared-landing-footer .footer-info-block a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
 .header-profile {
     display: flex;
     align-items: center;
@@ -588,4 +634,25 @@ details.inclusions[open] summary {
   align-items: center;
   gap: 11px;
   min-width: 0;
+}
+
+.brand-mark, .avatar {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.nav-item > span {
+  width: 20px;
+  color: var(--gold);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  border-color: rgb(216 184 63 / 22%);
+  background: rgb(255 255 255 / 6%);
+  color: var(--cream);
 }

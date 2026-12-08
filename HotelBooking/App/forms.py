@@ -43,3 +43,42 @@ class BookingForm(forms.ModelForm):
             'checkout_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-input'}),
             'itineraries': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
         }
+class ProfileDetailsForm(forms.Form):
+    fullname = forms.CharField(
+        label="Full name",
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "profile-input", "autocomplete": "name"}),
+    )
+    email = forms.EmailField(
+        label="Email address",
+        max_length=254,
+        widget=forms.EmailInput(attrs={"class": "profile-input", "autocomplete": "email"}),
+    )
+    phone = forms.CharField(
+        label="Phone number",
+        max_length=20,
+        required=False,
+        widget=forms.TelInput(attrs={"class": "profile-input", "autocomplete": "tel"}),
+    )
+    username = forms.CharField(
+        label="Account username",
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "profile-input", "autocomplete": "username"}),
+    )
+
+    def __init__(self, *args, user=None, edit_mode=False, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+        if not edit_mode:
+            for field in self.fields.values():
+                field.widget.attrs["readonly"] = "readonly"
+                field.widget.attrs["aria-readonly"] = "true"
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        matches = User.objects.filter(username__iexact=username)
+        if self.user:
+            matches = matches.exclude(pk=self.user.pk)
+        if matches.exists():
+            raise forms.ValidationError("That username is already in use.")
+        return username

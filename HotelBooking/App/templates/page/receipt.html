@@ -2,6 +2,7 @@
 {% extends "page/base.html" %}
 
 {% block title %}Receipt | Lushiux Hotel{% endblock %}
+{% block main_class %}booking-flow-main{% endblock %}
 
 {% block content %}
 <style>
@@ -274,8 +275,8 @@
           <strong>{{ booking.venue }}</strong>
         </div>
         <div class="receipt-field">
-          <span>Guests</span>
-          <strong>Room capacity: {{ booking.venue.capacity }}</strong>
+          <span>Room capacity</span>
+          <strong>{{ booking.venue.capacity }} guests</strong>
         </div>
         <div class="receipt-field">
           <span>Check in</span>
@@ -302,11 +303,15 @@
             <td>Room accommodation</td>
             <td>₱{{ room_subtotal }}</td>
           </tr>
+          <tr>
+            <td>Extra guest fee ({{ extra_guest_count }} extra guest{% if extra_guest_count != 1 %}s{% endif %})</td>
+            <td>₱{{ extra_guest_fee }}</td>
+          </tr>
 
-          {% for itinerary in booking.itineraries.all %}
+          {% for itinerary in selected_itineraries %}
             <tr>
-              <td>Experience: {{ itinerary.pack_name }}</td>
-              <td>₱{{ itinerary.price }}</td>
+              <td>Experience: {{ itinerary.pack_name }}<br>Participants: {{ itinerary.selected_participants }}</td>
+              <td>₱{{ itinerary.calculated_total }}</td>
             </tr>
           {% empty %}
               <tr>

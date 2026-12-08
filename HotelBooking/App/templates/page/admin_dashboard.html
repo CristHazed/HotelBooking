@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Custom Admin Dashboard - Luxious Hotel</title>
     <link rel="stylesheet" href="{% static 'style/landing.css' %}">
     <style>
@@ -278,6 +279,28 @@
 
         .back-link:hover {
             text-decoration: underline;
+        }
+
+        @media (max-width: 900px) {
+            body { display: block; }
+            aside { position: relative; width: 100%; height: auto; padding: 18px 22px; }
+            aside .brand { margin-bottom: 18px; }
+            aside .nav-links { flex-direction: row; flex-wrap: wrap; }
+            main { width: 100%; max-width: none; margin-left: 0; padding: 30px 28px; }
+            .table-container { max-width: 100%; overflow-x: auto; }
+            table { min-width: 620px; }
+            .room-footer { flex-wrap: wrap; gap: 12px; }
+        }
+
+        @media (max-width: 560px) {
+            aside { padding: 16px; }
+            main { padding: 22px 16px; }
+            .top-header { flex-wrap: wrap; gap: 14px; }
+            h1 { font-size: 30px; }
+            h2 { font-size: 20px; margin-top: 30px; }
+            .rooms-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+            .room-card { padding: 18px; }
+            th, td { padding: 11px 13px; }
         }
     </style>
 </head>

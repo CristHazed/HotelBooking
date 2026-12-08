@@ -13,7 +13,8 @@ from .exceptions import (
     InvalidStayDurationError,
     InvalidParticipantsCount,
     InvalidRoomSelectionError,
-    OccupiedRoomBookingError
+    OccupiedRoomBookingError,
+    CancellationWindowExpiredError,
     )
 
 
@@ -282,25 +283,20 @@ class Itinerarie(models.Model):
     price = models.IntegerField(default=0)
     summary = models.CharField(max_length=500, default='After-hours Observatory Deck and guided telescope')
     inclusions = models.JSONField(default=list, null=True, blank=True)
-    price_note = models.CharField(max_length=20, choices=PACKAGE, default='per day')
+    price_note = models.CharField(max_length=20, choices=PACKAGE, default='Per person')
     participants = models.IntegerField(default=0)
     itinerary_total = models.IntegerField(default=0)
 
+    def calculate_total(self, participant_count):
+        if participant_count < 1:
+            raise InvalidParticipantsCount
+        if self.price_note == "Per group":
+            return self.price * math.ceil(participant_count / 6)
+        return self.price * participant_count
+
     def calc_itinerary_cost(self):
-        if self.price_note == 'Person':
-            if self.participants < 0:
-                raise InvalidParticipantsCount
-            else: 
-                self.itinerary_total = self.price * self.participants
-        elif self.price_note == 'Group':
-            if self.participants > 0 and self.participants < 6:
-                self.itinerary_total = self.price
-            elif self.participants > 6:
-                self.itinerary_total = self.price * (self.participants / 6)
-            else:
-                raise InvalidParticipantsCount
-            return f"{self.itinerary_total}"
-        
+        self.itinerary_total = self.calculate_total(self.participants)
+        return self.itinerary_total
     def __str__(self):
             return self.pack_name
     
@@ -316,6 +312,8 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)                            # Uploads when the booking was created
     itineraries = models.ManyToManyField(Itinerarie,blank=True)
     total_cost = models.IntegerField(default=0)
+    guest_count = models.PositiveIntegerField(default=1)
+    itinerary_participants = models.JSONField(default=dict, blank=True)
 
     # Custom save function to save ref number or reservation number
     def save(self, *args, **kwargs):
@@ -333,8 +331,18 @@ class Booking(models.Model):
                 self.checkout_date = datetime.combine(self.checkout_date, time(11, 0, 0))
         super().save(*args, **kwargs)
 
+    @property
+    def can_cancel(self):
+        if self.status.casefold() in {"completed", "cancelled"}:
+            return False
+        booking_dt = self.booking_date
+        if timezone.is_naive(booking_dt):
+            booking_dt = timezone.make_aware(booking_dt)
+        return booking_dt - timezone.now() >= timedelta(hours=72)
     # Function if cancellation is requested
     def cancellation(self):
+        if not self.can_cancel:
+            raise CancellationWindowExpiredError("Bookings can only be cancelled at least 72 hours before check-in.")
         self.status = 'Cancelled'
         self.venue.release()        # release() is taken from Room object
         self.save()
@@ -345,22 +353,21 @@ class Booking(models.Model):
             (self.checkout_date.date() - self.booking_date.date()).days,
             0,
         )
-        guests = getattr(self, "guest_count", self.venue.capacity)
-        room_cost = self.venue.calculate_rate(nights, guests)
+        guest_count = self.guest_count or 1
+        room_cost = self.venue.calculate_rate(nights, guest_count)
+        participant_counts = self.itinerary_participants or {}
         itinerary_cost = sum(
-            self.itinerary_total
-            for selection in self.itinerary_selections.all()
+            itinerary.calculate_total(int(participant_counts.get(str(itinerary.pk), 1)))
+            for itinerary in self.itineraries.all()
         )
-        self.total_cost = room_cost + Decimal(itinerary_cost)
-        return self.total_cost
-
+        return room_cost + itinerary_cost
     @property
     def current_status(self):
         now = timezone.now()
         
         # If already completed or cancelled, keep that status
-        if self.status.lower() in ['Completed', 'Cancelled']:
-            return self.status
+        if self.status.casefold() in {'completed', 'cancelled'}:
+            return self.status.title()
             
         # If the checkout time has passed -> Completed
         if now > self.checkout_date:

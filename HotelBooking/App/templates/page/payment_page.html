@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Payment · Lushiux Hotel{% endblock %}
+{% block main_class %}booking-flow-main{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -556,12 +557,20 @@
               {% endif %}
             </span>
           </div>
+          <div class="payment-summary__row">
+            <span>Included guests</span>
+            <span>{{ included_guest_count }}</span>
+          </div>
+          <div class="payment-summary__row">
+            <span>Extra guest fee ({{ extra_guest_count }} extra guest{% if extra_guest_count != 1 %}s{% endif %})</span>
+            <span>₱{{ extra_guest_fee }}</span>
+          </div>
 
           <p class="payment-summary__label">Experiences selected</p>
           {% for itinerary in selected_itineraries %}
             <div class="payment-summary__row">
-              <span>{{ itinerary.pack_name }}</span>
-              <span>₱{{ itinerary.price }}</span>
+              <span>{{ itinerary.pack_name }} · {{ itinerary.selected_participants }} participant{% if itinerary.selected_participants != 1 %}s{% endif %}</span>
+              <span>₱{{ itinerary.calculated_total }}</span>
             </div>
           {% empty %}
             <div class="payment-summary__row">

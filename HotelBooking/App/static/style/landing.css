@@ -250,7 +250,7 @@ body, html {
   position: relative;
   width: 100%;
   max-width: 540px;
-  height: 520px;
+  height: 440px;
   margin: 0 auto;
 }
 
@@ -266,32 +266,32 @@ body, html {
 
 /* Counter-rotate images so they stay upright inside the diamond frames */
 .diamond-gallery img {
-  width: 42%;
-  height: 42%;
-  max-width: none;
-  object-fit: cover;
-  position: relative;
+  position: absolute;
   top: 50%;
   left: 50%;
+  width: 142%;
+  height: 142%;
+  max-width: none;
+  object-fit: cover;
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 /* Staggered positions matching the layout */
 .diamond-1 {
-  top: 50px;
-  left: 100px;
+  top: 12px;
+  left: 22%;
 }
 
 .diamond-2 {
-  top: 170px;
-  right: 72px;
-  width: 225px;
-  height: 225px;
+  top: 112px;
+  right: 4%;
+  width: 210px;
+  height: 210px;
 }
 
 .diamond-3 {
-  bottom: 4px;
-  left: 100px;
+  bottom: 10px;
+  left: 20%;
 }
 
 /* Suites Section */
@@ -679,9 +679,20 @@ body, html {
     padding: 24px 32px;
   }
 
-  .nav-links {
-    display: none;
+  .hero-section .nav-links {
+    display: flex;
+    gap: 14px 22px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
+
+  .hero-section .nav-links a { font-size: .86rem; }
+
+  .hero-section .brand-logo { width: 52px; }
+  .hero-section .brand-name { margin-left: 10px; font-size: .88rem; letter-spacing: .16em; }
+  .hero-section .nav-actions { flex-direction: row; gap: 8px; align-items: center; }
+  .hero-section .btn-book { margin-top: 0; padding: 10px 18px; font-size: 1rem; }
+  .hero-section .btn-auth { padding: 8px 12px; font-size: .82rem; }
 
   .hero-content {
     padding-left: 0;
@@ -706,41 +717,41 @@ body, html {
   }
 
   .about-container {
-    grid-template-columns: 1fr;
-    gap: 48px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: clamp(24px, 4vw, 44px);
   }
 
   .diamond-gallery {
     max-width: 420px;
-    height: 460px;
+    height: 400px;
   }
 
   .diamond-card {
-    width: 155px;
-    height: 155px;
+    width: 145px;
+    height: 145px;
   }
 
   .diamond-2 {
-    width: 170px;
-    height: 170px;
-    top: 140px;
-    right: 10px;
+    width: 180px;
+    height: 180px;
+    top: 108px;
+    right: 2%;
   }
 
   .diamond-1 {
-    top: 24px;
-    left: 36px;
+    top: 16px;
+    left: 18%;
   }
 
   .diamond-3 {
-    bottom: 24px;
-    left: 36px;
+    bottom: 14px;
+    left: 16%;
   }
 
   .experiences-section {
     padding: 72px 24px;
     min-height: auto;
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
   .exp-arrow {
@@ -770,4 +781,72 @@ body, html {
   .footer-hours {
     gap: 36px;
   }
+}
+
+@media (max-width: 760px) {
+  .hero-section {
+    min-height: min(760px, 100svh);
+    padding: 20px 20px 42px;
+  }
+
+  .hero-section .navbar,
+  .hero-section .navbar.scrolled {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 10px 16px;
+    background: rgba(16, 26, 20, .9);
+  }
+
+  .hero-section .brand-logo { width: 42px; }
+  .hero-section .brand-name { margin-left: 8px; font-size: .78rem; letter-spacing: .12em; }
+  .hero-section .nav-actions { gap: 6px; }
+  .hero-section .btn-book { padding: 9px 12px; font-size: .92rem; }
+  .hero-section .btn-auth { padding: 7px 9px; font-size: .72rem; }
+
+  .hero-section .nav-links {
+    grid-column: 1 / -1;
+    gap: 8px 18px;
+    padding: 2px 0 4px;
+  }
+
+  .hero-section .nav-links a { font-size: .78rem; }
+  .hero-content { margin-top: 150px; }
+
+  .about-section { padding: 48px 22px; }
+  .about-container { grid-template-columns: 1fr; gap: 28px; }
+  .about-text h2 { margin-bottom: 14px; }
+  .about-text p { max-width: none; margin-bottom: 16px; font-size: .94rem; }
+  .diamond-gallery { width: min(100%, 430px); height: clamp(310px, 78vw, 390px); }
+  .diamond-card { width: clamp(112px, 28vw, 145px); height: clamp(112px, 28vw, 145px); }
+  .diamond-1 { top: 8px; left: 18%; }
+  .diamond-2 { top: 25%; right: 3%; width: clamp(142px, 37vw, 180px); height: clamp(142px, 37vw, 180px); }
+  .diamond-3 { bottom: 5px; left: 16%; }
+  .experiences-header { margin-top: 20px; }
+  .exp-track { gap: 28px 18px; }
+  .exp-card, .exp-track.is-compact .exp-card { width: min(245px, 100%); }
+  .exp-arrow { top: 130px; width: 36px; height: 36px; }
+  .site-footer { padding: 42px 22px 24px; }
+  .footer-container { gap: 32px; }
+  .footer-info-block p, .footer-info-block a { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 440px) {
+  .hero-section .navbar,
+  .hero-section .navbar.scrolled { padding: 9px 11px; }
+  .hero-section .brand-name { font-size: .68rem; letter-spacing: .08em; }
+  .hero-section .brand-logo { width: 34px; }
+  .hero-section .btn-book { padding: 8px 9px; font-size: .82rem; }
+  .hero-section .btn-auth { padding: 7px 8px; font-size: .65rem; }
+  .hero-section .nav-links { gap: 7px 12px; }
+  .hero-section .nav-links a { font-size: .72rem; }
+  .hero-content { margin-top: 138px; }
+  .hero-title { font-size: clamp(2.1rem, 11vw, 3rem); }
+  .about-section { padding: 38px 16px; }
+  .diamond-gallery { height: 300px; }
+  .diamond-card { width: 104px; height: 104px; }
+  .diamond-2 { width: 132px; height: 132px; }
+  .experiences-section { padding: 58px 12px; }
+  .exp-arrow { top: 118px; width: 32px; height: 32px; }
+  .footer-hours { gap: 22px; }
 }

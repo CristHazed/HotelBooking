@@ -23,6 +23,7 @@ urlpatterns = [
     path("staff_book/", views.manual_book, name="staff_book"),
     path("receipt/<str:reservation_number>/",views.receipt,name="confirmation"),
     path("my_bookings/", views.my_bookings_view, name="my_bookings"),
+    path("my_bookings/cancel/<str:reservation_number>/", views.cancel_booking, name="cancel_booking"),
     path("my-admin/", views.custom_admin_dashboard, name="custom_admin"),
     path("my-admin/room/<int:room_id>/toggle/",views.toggle_room_status,name="toggle_room",),
     path("verify/", views.verify_reservation_view, name="verify_reservation"),
