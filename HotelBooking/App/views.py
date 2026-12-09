@@ -734,9 +734,7 @@ def search_rooms(request):
     guests = request.GET.get("guests", "")
     check_in = request.GET.get("check_in", "")
     check_out = request.GET.get("check_out", "")
-    
-    
-    
+
     rooms = Room.objects.all()
     errors = []
     

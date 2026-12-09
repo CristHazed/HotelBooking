@@ -1,6 +1,12 @@
-.about-page-layout,
-.about-page-layout * {
+* {
   box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  scroll-behavior: smooth;
 }
 
 .about-page-layout {
@@ -12,29 +18,30 @@
 }
 
 .about-sidebar {
-  flex: 0 0 clamp(220px, 22vw, 320px);
-  min-width: 0;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 250px;
+  flex-direction: column;
   min-height: 100vh;
-  padding: clamp(32px, 5vw, 64px) clamp(20px, 3vw, 40px);
+  padding: 40px 24px 28px;
   background: #053827;
 }
 
 .about-sidebar-nav {
-  position: sticky;
-  top: 28px;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
+  gap: 18px;
 }
 
 .about-nav-link {
   color: #e8efe9;
-  font-family: 'Tenor Sans', sans-serif;
+  font-family: "Tenor Sans", sans-serif;
   font-size: 1rem;
   line-height: 1.4;
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 
 .about-nav-link:hover,
@@ -44,179 +51,209 @@
   text-underline-offset: 5px;
 }
 
+/* Keep the two action buttons together at the bottom left. */
+.about-book,
+.about-landing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: "Tenor Sans", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.about-book {
+  margin-top: auto;
+  color: #fff;
+  background: #d8b836;
+}
+
+.about-book:hover {
+  background: #c5a52d;
+}
+
+.about-landing {
+  color: #fff;
+  border: 1px solid #e8efe9;
+  background: transparent;
+}
+
+.about-landing:hover {
+  color: #053827;
+  background: #e8efe9;
+}
+
 .about-content-pane {
-  flex: 1 1 auto;
-  width: auto;
+  flex: 1;
   min-width: 0;
-  max-width: none;
-  margin: 0;
-  padding: clamp(40px, 6vw, 88px) clamp(24px, 6vw, 96px);
+  padding: 64px clamp(28px, 7vw, 100px) 72px;
 }
 
 .about-scroll-section {
-  width: min(100%, 900px);
-  margin-inline: auto;
-  padding-bottom: clamp(40px, 6vw, 72px);
+  padding-bottom: 64px;
   scroll-margin-top: 32px;
-}
-
-.about-scroll-section + .about-scroll-section {
-  padding-top: clamp(24px, 4vw, 48px);
-}
-
-.about-hero-mark {
-  width: min(100%, 760px);
-  margin-bottom: 28px;
 }
 
 .about-script-eyebrow {
   display: block;
-  color: #123c2d;
-  font-family: 'Italianno', cursive;
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  line-height: 1;
+  font-family: "Italianno", cursive;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
 }
 
 .about-gold-title {
-  width: auto;
   max-width: 100%;
-  color: #b89419;
-  font-family: 'Cinzel', serif;
-  font-size: clamp(2.2rem, 5.4vw, 4rem);
-  letter-spacing: .08em;
-  line-height: 1.12;
+  color: #d8b836;
+  font-family: "Cinzel", serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: 0.08em;
   overflow-wrap: anywhere;
 }
 
 .about-subtitle {
-  width: min(100%, 64ch);
-  color: #4b514d;
-  font-family: 'Tenor Sans', sans-serif;
-  font-size: clamp(.98rem, 1.25vw, 1.08rem);
-  line-height: 1.65;
-  text-align: left;
+  max-width: 680px;
+  margin-top: 16px;
+  font-family: "Tenor Sans", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0.7;
 }
 
 .about-section-heading {
-  width: auto;
-  margin: 0 0 22px;
-  color: #153c2e;
-  font-family: 'Cinzel', serif;
-  font-size: clamp(2rem, 4.3vw, 3rem);
-  letter-spacing: .04em;
-  line-height: 1.15;
+  margin: 48px 0 20px;
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
 }
 
 .description1,
 .description2,
 .about-info-label,
 .about-info-list {
-  width: 100%;
-  max-width: 72ch;
-  color: #282c29;
-  font-family: 'Tenor Sans', sans-serif;
-  font-size: clamp(1rem, 1.3vw, 1.18rem);
-  letter-spacing: normal;
-  line-height: 1.75;
+  max-width: 760px;
+  font-family: "Tenor Sans", sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
-.description1,
-.description2 {
-  margin-top: 22px;
+.description1 {
+  margin-top: 36px;
 }
 
+.description2,
 .about-info-label {
-  margin-top: 28px;
-  font-weight: 700;
+  margin-top: 24px;
 }
 
 .about-info-list {
-  padding-left: 1.35em;
+  padding-left: 1.4em;
 }
 
 .about-info-list li + li {
   margin-top: 8px;
 }
 
-@media (max-width: 900px) {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.brand-logo {
+  display: block;
+  width: clamp(44px, 6vw, 72px);
+  height: auto;
+}
+
+.brand-name {
+  font-family: "Cinzel", serif;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 768px) {
   .about-page-layout {
     flex-direction: column;
   }
 
   .about-sidebar {
-    flex: 0 0 auto;
-    width: 100%;
-    min-height: 0;
-    padding: 20px clamp(20px, 4vw, 36px);
-  }
-
-  .about-sidebar-nav {
     position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 20px;
-  }
-
-  .about-content-pane {
+    flex: none;
     width: 100%;
-    padding: clamp(32px, 6vw, 56px) clamp(22px, 6vw, 64px);
-  }
-
-  .about-scroll-section {
-    scroll-margin-top: 20px;
-  }
-}
-
-@media (max-width: 600px) {
-  .about-sidebar {
-    padding: 16px 18px;
+    min-height: auto;
+    padding: 20px;
   }
 
   .about-sidebar-nav {
-    gap: 10px 14px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
   }
 
   .about-nav-link {
-    font-size: .9rem;
+    font-size: 0.9rem;
   }
 
   .about-nav-link br {
     display: none;
   }
 
-  .about-content-pane {
-    padding: 32px 18px 52px;
+  .about-book,
+  .about-landing {
+    width: auto;
+    min-width: 140px;
   }
 
-  .about-hero-mark {
-    margin-bottom: 20px;
+  .about-book {
+    margin-top: 8px;
+  }
+
+  .about-content-pane {
+    padding: 36px 24px 56px;
   }
 
   .about-scroll-section {
-    padding-bottom: 36px;
+    padding-bottom: 40px;
+    scroll-margin-top: 20px;
   }
 
-  .about-scroll-section + .about-scroll-section {
-    padding-top: 24px;
-  }
-
-  .about-subtitle,
-  .description1,
-  .description2,
-  .about-info-label,
-  .about-info-list {
-    font-size: 1rem;
-    line-height: 1.65;
+  .about-subtitle {
+    text-align: left;
   }
 }
 
-@media (max-width: 360px) {
-  .about-sidebar-nav {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 480px) {
+  .about-sidebar {
+    padding: 16px;
   }
 
-  .about-gold-title {
-    font-size: clamp(1.9rem, 10vw, 2.2rem);
+  .about-sidebar-nav {
+    gap: 12px;
+  }
+
+  .about-nav-link {
+    flex: 1 1 130px;
+  }
+
+  .about-book,
+  .about-landing {
+    flex: 1 1 100%;
+  }
+
+  .about-content-pane {
+    padding: 28px 18px 44px;
+  }
+
+  .about-section-heading {
+    margin-top: 32px;
   }
 }

@@ -382,10 +382,3 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"[{self.reservation_number}] {self.user.username} booked {self.venue.name}"
-
-# GUEST MODEL
-class Guest:
-    def __init__(self, name):
-        if not name or not name.strip():
-            raise ValueError("Guest name cannot be empty.")
-        self.name = name.strip()
