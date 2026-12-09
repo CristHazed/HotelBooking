@@ -9,7 +9,8 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Exists, Min, OuterRef, Q
+from django.db.models import Count, Exists, F, Min, OuterRef, Q
+from django.db.models import Count, Exists, F, Min, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -406,10 +407,9 @@ def payment(request):
 
     if request.method == "POST":
         with transaction.atomic():
-            room = get_object_or_404(
-                Room.objects.select_for_update(),
-                pk=draft["venue_id"],
-            )
+            # SQLite ignores select_for_update(); acquire its write lock before checking availability.
+            Room.objects.filter(pk=draft["venue_id"]).update(is_available=F("is_available"))
+            room = get_object_or_404(Room.objects.select_for_update(), pk=draft["venue_id"])
             try:
                 guest_count = _normalized_guest_count(room, draft.get("guest_count", 1))
             except InvalidParticipantsCount as error:
@@ -688,10 +688,11 @@ def base(request):
     }
     return render(request, "page/packs.html", context)
 
+def terms(request):
+    return render(request, "page/terms.html")
 
-# helps Route staff to manual booking for walk in customers
-def manual_book(request):
-    return render(request, 'page/manual_book.html')
+def about(request):
+    return render(request, "page/about.html")
 
 # Admin dashboard login
 @staff_member_required
@@ -709,6 +710,7 @@ def custom_admin_dashboard(request):
 
 # Function to change room status : Overrides status if issues occur
 @staff_member_required
+@require_POST
 def toggle_room_status(request, room_id):
     room = get_object_or_404(Room, id=room_id)
     room.is_available = not room.is_available

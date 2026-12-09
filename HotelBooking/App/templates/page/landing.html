@@ -8,29 +8,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Italianno&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'style/landing.css' %}?v=20261208-responsive-modification">
+  <link rel="stylesheet" href="{% static 'style/landing.css' %}?v=20261208-about-reference-v3">
 </head>
 <body>
 
-  <header class="hero-section">
+  <header class="hero-section" id="home">
     <!-- Top Navigation Bar -->
      <div class="brand-and-nav">
          <nav class="navbar">
             <div class="brand">
-              <a href="{% url 'landing' %}" class="landing-brand-link" aria-label="Lushiux Hotel home">
-                <img src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="Lushiux Hotel Logo" class="brand-logo">
-                <span class="brand-name">LUSHIUX HOTEL</span>
-              </a>
+              <img src="static/assets/Images/lushiux-hotel-gold-logo.webp" alt="Lushiux Hotel Logo" class="brand-logo">
+              <span class="brand-name">LUSHIUX HOTEL</span>
             </div>
 
             <ul class="nav-links">
-              <li><a href="{% url 'homepage' %}">Home</a></li>
+              <li><a href="#home">Home</a></li>
               <li><a href="#about">About us</a></li>
-              <li><a href="{% url 'homepage' %}#available-rooms">Suites</a></li>
+              <li><a href="#suites">Suites</a></li>
               <li><a href="#experiences">Experiences</a></li>
               <li><a href="#contact">Contact us</a></li>
             </ul>
-
 
             <div class="nav-actions">
               <a href="{% url 'homepage' %}" class="btn-book">Book Now</a>
@@ -50,7 +47,66 @@
         <span class="line-2"><em>Of</em> MODERN</span>
         <span class="line-3">ESCAPE</span>
       </h1>
-      <a href="{% url 'homepage' %}#available-rooms" class="btn-explore">Explore</a>
+      <a href="#suites" class="btn-explore">Explore Suites</a>
+
+      <form class="booking-bar" action="{% url 'homepage' %}" method="GET">
+        <!-- Filter/Search for Suites -->
+          <!-- Suites -->
+          <div class="filter-group">
+            <label for="suite-select">SUITE</label>
+            <select id="suite-select" name="suite">
+              <option value="all">All Suites</option>
+              <option value="standard">Canopy Standard Suite</option>
+              <option value="deluxe">Ridge Deluxe Suite</option>
+              <option value="vip">Observatory VIP Suite</option>
+            </select>
+          </div>
+
+          <!-- Capacity -->
+          <div class="filter-group">
+            <label for="capacity-select">CAPACITY</label>
+            <select id="capacity-select" name="capacity">
+              <option value="any">Any Capacity</option>
+              <option value="2">1 Guest</option>
+              <option value="4">2 Guests</option>
+              <option value="2">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="2">5 Guests</option>
+              <option value="4">6 Guests</option>
+              <option value="6">7+ Guests</option>
+            </select>
+          </div>
+
+          <!-- Date -->
+          <div class="filter-group date-picker-group">
+            <label for="date-trigger">DATE</label>
+            <button type="button" id="date-trigger" class="date-trigger-btn" aria-expanded="false" aria-controls="date-popover">
+              <span id="date-trigger-text">Select Date</span>
+            </button>
+            <input type="hidden" id="date-input" name="date">
+
+            <div id="date-popover" class="date-popover" hidden>
+              <div class="date-popover-header">
+                <button type="button" id="cal-prev-month" class="cal-nav-btn" aria-label="Previous month">&#8249;</button>
+                <span id="cal-month-label" class="cal-month-label"></span>
+                <button type="button" id="cal-next-month" class="cal-nav-btn" aria-label="Next month">&#8250;</button>
+              </div>
+
+              <div class="cal-weekdays">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+              </div>
+
+              <div id="cal-days" class="cal-days"></div>
+
+              <div class="cal-legend">
+                <span><i class="legend-dot booked"></i> Booked</span>
+                <span><i class="legend-dot past"></i> Past / Unavailable</span>
+              </div>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn-search"><strong>SEARCH SUITES</strong></button>
+      </form>
     </main>
   </header>
 
@@ -64,23 +120,49 @@
         <p>
           Whether you spend your mornings trekking emerald mountain ridges and bamboo river trails, or your evenings unwinding in heated mineral hydrotherapy pools beneath a mountaintop observatory, every detail of your stay is curated for effortless wonder. At Lushiux Hotel, nature is not merely a backdrop—it is the heart of your escape.
         </p>
+        <a href="{% url 'about' %}" class="btn-learn-more">Learn More</a>
       </div>
 
       <div class="diamond-gallery">
         <div class="diamond-card diamond-1">
-          <img src="static/assets/Images/about-canopy-lounge.webp" alt="Open-air bamboo pavilion overlooking lush forest">
+          <img src="{% static 'assets/Images/about-canopy-lounge.webp' %}" alt="Open-air bamboo pavilion overlooking lush forest">
         </div>
         <div class="diamond-card diamond-2">
-          <img src="static/assets/Images/about-stargazing.webp" alt="Stargazers looking up at the night sky with a telescope">
+          <img src="{% static 'assets/Images/about-stargazing.webp' %}" alt="Stargazers looking up at the night sky with a telescope">
         </div>
         <div class="diamond-card diamond-3">
-          <img src="static/assets/Images/about-infinity-pool.webp" alt="Infinity pool overlooking tropical hills and palm trees">
+          <img src="{% static 'assets/Images/about-infinity-pool.webp' %}" alt="Infinity pool overlooking tropical hills and palm trees">
         </div>
       </div>
     </div>
   </section>
 
-  <section id="suites" class="suites-section"></section>
+  <section id="suites" class="suites-standard-section">
+    <div class="standard-container">
+      <h1 class="suite-title">STANDARD SUITE</h1>
+      <p class="price">Price range per night (1 - 6 capacity): <span class="price-range">₱2,000 - ₱9,500</span></p>
+      <p class="suite-description"> Wake up to crisp mountain air and soft canopy light in a serene sanctuary crafted for effortless comfort. Designed with warm timber accents and tranquil forest views, the Continental room pairs restful seclusion with a classic continental breakfast to start your morning unhurriedly above the valley.
+      </p>
+    </div>
+  </section>
+
+  <section id="suites" class="suites-deluxe-section">
+    <div class="standard-container">
+      <h1 class="suite-title">DELUXE SUITE</h1>
+      <p class="price">Price range per night (1 - 6 capacity): <span class="price-range">₱3,000 - ₱10,000</span></p>
+      <p class="suite-description"> Elevate your highland retreat in the Grand Lushiux deluxe room, where expansive views of the mist-draped rainforest meet refined modern indulgence. Spaciously appointed for deeper relaxation and sweeping scenery, this tier delivers the signature Grand Lushiux Breakfast experience—blending architectural calm with elevated resort privileges.
+      </p>
+    </div>
+  </section>
+
+    <section id="suites" class="suites-vip-section">
+    <div class="standard-container">
+      <h1 class="suite-title">VIP SUITE</h1>
+      <p class="price">Price range per night (15 - 20 capacity): <span class="price-range">₱20,000 - ₱30,000</span></p>
+      <p class="suite-description"> Experience the pinnacle of private mountain luxury with your own dedicated chef. Tailored for guests who desire bespoke hospitality and unhurried indulgence, the VIP tier pairs private sanctuary living with a personal culinary team crafting custom menus, morning feasts, and evening indulgences on your schedule.
+      </p>
+    </div>
+  </section>
 
   <section id="experiences" class="experiences-section">
     <div class="experiences-header">
@@ -94,13 +176,14 @@
 
       <button type="button" id="expNextBtn" class="exp-arrow exp-next" aria-label="Next experiences">&#10095;</button>
     </div>
+    <a href="{% url 'base' %}" class="btn-explore-expereinces">Explore Experiences</a>
   </section>
 
   <footer id="contact" class="site-footer">
     <div class="footer-container">
       <!-- Left Column: Gold Logo, Brand Name & Tagline -->
       <div class="footer-brand">
-        <img src="{% static 'assets/Images/lushiux-requested-logo.png' %}" alt="Lushiux Hotel" class="footer-logo">
+        <img src="{% static 'assets/Images/lushiux-hotel-gold-logo.webp' %}" alt="Lushiux Hotel Gold Emblem" class="footer-logo">
         <span class="footer-brand-name">LUSHIUX HOTEL</span>
         <p class="footer-tagline">The Canopy of Modern Escape</p>
       </div>
@@ -123,11 +206,11 @@
         <div class="footer-hours">
           <div class="footer-hour-item">
             <h3>CHECK-IN</h3>
-            <p>3:00 PM</p>
+            <p>2:00 PM</p>
           </div>
           <div class="footer-hour-item">
             <h3>CHECK-OUT</h3>
-            <p>12:00 PM</p>
+            <p>11:00 AM</p>
           </div>
         </div>
       </div>
@@ -137,11 +220,17 @@
         <ul class="footer-links">
           <li><a href="#home">Home</a></li>
           <li><a href="#about">About us</a></li>
+          <li><a href="{% url 'terms' %}">Terms of use</a></li>
           <li><a href="#suites">Suites</a></li>
           <li><a href="#experiences">Experiences</a></li>
-          <li><a href="#book" class="footer-book-link">Book now</a></li>
+          <li><a href="{% url 'homepage' %}" class="footer-book-link">Book now</a></li>
         </ul>
 
+        <div class="t-and-c">
+          <!-- Window for Terms & Conditions -->
+          <a class="terms-and-conditions" href="{% url 'terms' %}">Terms & Conditions</a>
+        </div>
+        
         <div class="footer-socials">
           <a href="#facebook" aria-label="Lushiux Hotel Facebook">
             <img src="static/assets/Images/facebook-gold-icon.webp" alt="Facebook">
@@ -153,8 +242,9 @@
       </div>
     </div>
 
-    <!-- Bottom Copyright -->
+    <!-- Bottom -->
     <div class="footer-bottom">
+      <!-- Copyright -->
       <p>&copy; 2026 Lushiux Hotel. All rights reserved.</p>
     </div>
   </footer>
@@ -170,6 +260,7 @@
             image: 'static/assets/Images/exp-stargazing.webp',
             alt: 'Night sky over forest horizon',
             perks: [
+              '₱2,800 per person',
               'Mountaintop observatory access',
               'Telescope & constellation guide',
               'Heated blanket & spiced tea'
@@ -180,6 +271,7 @@
             image: 'static/assets/Images/exp-canopy.webp',
             alt: 'Looking up through sunlit forest canopy',
             perks: [
+              '₱4,500 per person',
               'Guided hanging rope-bridge tour',
               '4K drone photo & video shoot',
               'Harness, helmet & trail map'
@@ -190,6 +282,7 @@
             image: 'static/assets/Images/exp-ridge-river.webp',
             alt: 'River reflecting mountain ridges at dusk',
             perks: [
+              '₱3,800 per person',
               'Sunrise valley ridge hike',
               'Bamboo river-rafting tour',
               'Gourmet packed trail lunch'
@@ -206,6 +299,7 @@
             image: 'static/assets/Images/exp-thermal-spa.webp',
             alt: 'Waterfall feeding a warm forest pool',
             perks: [
+              '₱5,200 per person',
               'Private mountain stream access',
               '60-min river-stone massage',
               'Moss steam room & linen robe'
@@ -216,6 +310,7 @@
             image: 'static/assets/Images/exp-hydro-spa.webp',
             alt: 'Arched indoor-outdoor hydrotherapy pool',
             perks: [
+              '₱3,500 per person',
               'Glass-bottom infinity pool pass',
               'Heated mineral hydro-jet circuit',
               '2-hr floating bed & detox juice'
@@ -232,6 +327,7 @@
             image: 'static/assets/Images/exp-continental-breakfast.webp',
             alt: 'Morning artisan dining experience',
             perks: [
+              '₱950 per person',
               'Fresh pastries & sourdough',
               'Granola, yogurt & tropical fruit',
               'Single-origin coffee or fresh juice'
@@ -242,6 +338,7 @@
             image: 'static/assets/Images/exp-breakfast-buffet.webp',
             alt: 'Skyview lounge dining experience',
             perks: [
+              '₱1,500 per person',
               'Unlimited Skyview Hall access',
               'Live bakery & made-to-order eggs',
               'Tropical juice & espresso bar'
@@ -252,6 +349,7 @@
             image: 'static/assets/Images/exp-karaoke.webp',
             alt: 'Private glass pod screening experience',
             perks: [
+              '₱2,200 per person',
               'Soundproofed canopy glass pod',
               '75" 4K OLED & wireless mics',
               'Global song library & bar snacks'
@@ -262,6 +360,7 @@
             image: 'static/assets/Images/exp-gaming-lounge.webp',
             alt: 'Private lounge and gaming suite',
             perks: [
+              '<span class="perk-price">₱1,500 per person</span>',
               'Private sound-insulated suite',
               'RTX PC rigs, PS5 & Xbox Series X',
               'Pro chairs, headsets & snacks'
@@ -318,6 +417,132 @@
     });
 
     renderExperiencesSlide(currentSlideIndex);
+
+    // Calenadr for date selector on search/filter bar
+    const dateTrigger = document.getElementById('date-trigger');
+    const dateTriggerText = document.getElementById('date-trigger-text');
+    const dateInput = document.getElementById('date-input');
+    const datePopover = document.getElementById('date-popover');
+    const monthLabel = document.getElementById('cal-month-label');
+    const daysGrid = document.getElementById('cal-days');
+    const prevBtn = document.getElementById('cal-prev-month');
+    const nextBtn = document.getElementById('cal-next-month');
+
+    // Booked dates in YYYY-MM-DD format (update from Django)
+    const bookedDates = [];
+
+    // Today (with hours/minutes reset to 0) and 5 months ahead
+    const now = new Date();
+    const minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const maxDate = new Date(minDate.getFullYear(), minDate.getMonth() + 5, minDate.getDate());
+
+    let viewYear = minDate.getFullYear();
+    let viewMonth = minDate.getMonth();
+
+    function formatDateISO(year, month, day) {
+      const mm = String(month + 1).padStart(2, '0');
+      const dd = String(day).padStart(2, '0');
+      return `${year}-${mm}-${dd}`;
+    }
+
+    function renderCalendar() {
+      const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+      const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      monthLabel.textContent = new Date(viewYear, viewMonth, 1)
+        .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      // Compare Year + Month as a single number to block navigation outside 5 months
+      const currentMonthCode = viewYear * 12 + viewMonth;
+      const minMonthCode = minDate.getFullYear() * 12 + minDate.getMonth();
+      const maxMonthCode = maxDate.getFullYear() * 12 + maxDate.getMonth();
+
+      prevBtn.disabled = currentMonthCode <= minMonthCode;
+      nextBtn.disabled = currentMonthCode >= maxMonthCode;
+
+      daysGrid.innerHTML = '';
+
+      // Blank spacers before the 1st of the month so weekdays align
+      for (let i = 0; i < firstWeekday; i++) {
+        daysGrid.appendChild(document.createElement('span'));
+      }
+
+      // Create buttons for each day of the month
+      for (let day = 1; day <= totalDays; day++) {
+        const cellDate = new Date(viewYear, viewMonth, day);
+        const isoDate = formatDateISO(viewYear, viewMonth, day);
+        const dayBtn = document.createElement('button');
+
+        dayBtn.type = 'button';
+        dayBtn.textContent = day;
+
+        if (dateInput.value === isoDate) {
+          dayBtn.classList.add('is-selected');
+        }
+
+        if (cellDate < minDate) {
+          dayBtn.classList.add('is-past');
+          dayBtn.disabled = true;
+        } else if (cellDate > maxDate) {
+          dayBtn.classList.add('is-out-of-range');
+          dayBtn.disabled = true;
+        } else if (bookedDates.includes(isoDate)) {
+          dayBtn.classList.add('is-booked');
+          dayBtn.disabled = true;
+        } else {
+          dayBtn.addEventListener('click', () => {
+            dateInput.value = isoDate;
+            dateTriggerText.textContent = isoDate;
+            datePopover.hidden = true;
+            dateTrigger.setAttribute('aria-expanded', 'false');
+            renderCalendar();
+          });
+        }
+
+        daysGrid.appendChild(dayBtn);
+      }
+    }
+
+    // Open or close the calendar when clicking DATE
+    dateTrigger.addEventListener('click', () => {
+      const isOpening = datePopover.hidden;
+      datePopover.hidden = !isOpening;
+      dateTrigger.setAttribute('aria-expanded', String(isOpening));
+      if (isOpening) {
+        renderCalendar();
+      }
+    });
+
+    // Go to previous month
+    prevBtn.addEventListener('click', () => {
+      if (prevBtn.disabled) return;
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    // Go to next month
+    nextBtn.addEventListener('click', () => {
+      if (nextBtn.disabled) return;
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    // Close the calendar if the user clicks outside of it
+    document.addEventListener('click', (event) => {
+      const clickedInside = dateTrigger.contains(event.target) || datePopover.contains(event.target);
+      if (!clickedInside && !datePopover.hidden) {
+        datePopover.hidden = true;
+        dateTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
   </script>
 
 </body>
