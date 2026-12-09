@@ -19,8 +19,8 @@ body, html {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  background-image: 
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.35) 100%),
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.35) 100%),
     url('../assets/Images/landing-page-background.webp');
   background-size: cover;
   background-position: center;
@@ -41,11 +41,21 @@ body, html {
   align-items: center;
   justify-content: space-between;
   padding: 0px 64px;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 22, 16, 0.88) 0%,
+    rgba(5, 22, 16, 0.55) 35%,
+    rgba(5, 22, 16, 0) 70%
+  );
   transition: background-color 0.3s ease, backdrop-filter 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
 }
 
 .navbar.scrolled {
-  background-color: rgba(16, 26, 20, 0.88);
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 22, 16, 0.96) 0%,
+    rgba(5, 22, 16, 0.88) 70%
+  );
   backdrop-filter: blur(8px);
   padding: 14px 64px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
@@ -64,7 +74,6 @@ body, html {
   justify-items: start;
 }
 
-
 .brand-name {
   font-family: 'Cinzel', serif;
   font-size: 1.05rem;
@@ -80,7 +89,7 @@ body, html {
   gap: 44px;
   font-family: 'Tenor Sans', sans-serif;
   font-weight: 400;
-  font-style: normal; 
+  font-style: normal;
 }
 
 .nav-links a {
@@ -89,18 +98,19 @@ body, html {
   font-size: 0.95rem;
   font-weight: 400;
   letter-spacing: 0.03em;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, background-color 0.25s ease;
 }
 
 .nav-links a:hover {
   opacity: 0.75;
+  color: #c4a52b;
 }
 
 .btn-book {
   background-color: #d8b836;
   color: #ffffff;
   text-decoration: none;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Tenor Sans', sans-serif;
   font-size: 1.25rem;
   font-weight: 500;
   margin-top: 10%;
@@ -115,10 +125,10 @@ body, html {
 }
 
 .nav-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
 }
 
 .btn-auth {
@@ -126,7 +136,7 @@ body, html {
   border: 1px solid #ffffff;
   color: #ffffff;
   text-decoration: none;
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Tenor Sans', sans-serif;
   font-size: 0.95rem;
   font-weight: 400;
   padding: 8px 18px;
@@ -145,6 +155,10 @@ body, html {
   margin-top: 15vh;
   padding-left: 4%;
   max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .hero-title {
@@ -162,7 +176,7 @@ body, html {
 }
 
 /* Staggered Indentation to Match Mockup */
-.hero-title .line-1, 
+.hero-title .line-1,
 .hero-title .line-2,
 .hero-title .line-3 {
   margin-left: 0;
@@ -180,14 +194,13 @@ body, html {
 
 .btn-explore {
   display: inline-block;
-  margin-top: 28px;
   background-color: #d8b836;
   color: #ffffff;
   text-decoration: none;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Tenor Sans', sans-serif;
   font-size: 1rem;
-  font-weight: 500;
-  padding: 10px 44px;
+  font-weight: 700;
+  padding: 12px 24px;
   letter-spacing: 0.03em;
   transition: background-color 0.25s ease, transform 0.2s ease;
 }
@@ -195,6 +208,201 @@ body, html {
 .btn-explore:hover {
   background-color: #c4a52b;
   transform: translateY(-1px);
+}
+
+.booking-bar {
+  margin-top: 8px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 10px 14px;
+  background-color: #053827;
+  border: 1px solid;
+  border-color: #c4a52b;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+
+.filter-group label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.filter-group select {
+  background-color: #ffffff;
+  border: none;
+  color: #161614;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.9rem;
+  padding: 6px 8px 6px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-group select option {
+  background-color: #ffffff;
+  color: #161614;
+}
+
+/* Wrapper so the calendar positions directly under the Date button */
+.date-picker-group {
+  position: relative;
+}
+
+/* White Date button */
+.date-trigger-btn {
+  width: 100%;
+  background-color: #ffffff;
+  border: none;
+  color: #161614;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* White calendar dropdown box */
+.date-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  width: 260px;
+  background-color: #ffffff;
+  border: 1px solid #d8b836;
+  padding: 12px;
+  border-radius: 2px;
+  z-index: 1200;
+  color: #161614;
+}
+
+/* Month header (< December 2026 >) */
+.date-popover-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.cal-nav-btn {
+  background-color: #f0f0f0;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.cal-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 7-column grid for weekday names and day numbers */
+.cal-weekdays,
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.cal-weekdays span {
+  font-size: 0.75rem;
+  color: #666666;
+}
+
+/* Normal clickable days */
+.cal-days button {
+  height: 30px;
+  border: 1px solid #e0e0e0;
+  background-color: #ffffff;
+  color: #161614;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.cal-days button:hover:not(:disabled) {
+  background-color: #d8b836;
+}
+
+/* Selected day */
+.cal-days button.is-selected {
+  background-color: #d8b836;
+  font-weight: 600;
+}
+
+/* Greyed out past or out-of-range days */
+.cal-days button.is-past,
+.cal-days button.is-out-of-range {
+  background-color: #f2f2f2;
+  color: #b0b0b0;
+  cursor: not-allowed;
+}
+
+/* Red booked days */
+.cal-days button.is-booked {
+  background-color: #ffe5e5;
+  border-color: #e53935;
+  color: #c62828;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+
+/* Bottom legend */
+.cal-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #eeeeee;
+  font-size: 0.72rem;
+  color: #555555;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.legend-dot.booked {
+  background-color: #e53935;
+}
+
+.legend-dot.past {
+  background-color: #b0b0b0;
+}
+
+.btn-search {
+  background-color: #c4a52b;
+  color: white;
+  border: none;
+  padding: 6px 8px 6px 10px;
+  transition: background-color 0.25s ease
+}
+
+.btn-search:hover {
+  cursor: pointer;
+  background-color: #a89547;
+}
+
+.btn-search:active {
+  background-color: #756217;
 }
 
 /* About Us Section */
@@ -216,7 +424,7 @@ body, html {
 .about-container {
   width: 100%;
   max-width: 1280px;
-  margin: 0 auto;
+  margin: 0 86px;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
@@ -224,7 +432,7 @@ body, html {
 }
 
 .about-text h2 {
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Tenor Sans', sans-serif;
   font-size: 1.15rem;
   font-weight: 600;
   font-style: italic;
@@ -234,7 +442,7 @@ body, html {
 }
 
 .about-text p {
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Tenor Sans', sans-serif;
   font-size: 1rem;
   line-height: 1.75;
   color: #f3f5f4;
@@ -251,7 +459,7 @@ body, html {
   position: relative;
   width: 100%;
   max-width: 540px;
-  height: 440px;
+  height: 520px;
   margin: 0 auto;
 }
 
@@ -265,37 +473,134 @@ body, html {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
-/* Counter-rotate images so they stay upright inside the diamond frames */
-.diamond-gallery img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+/* Counter-rotate images */
+.diamond-card img {
   width: 142%;
   height: 142%;
   max-width: none;
   object-fit: cover;
+  position: relative;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 /* Staggered positions matching the layout */
 .diamond-1 {
-  top: 12px;
-  left: 22%;
+  top: 50px;
+  left: 100px;
 }
 
 .diamond-2 {
-  top: 112px;
-  right: 4%;
-  width: 210px;
-  height: 210px;
+  top: 170px;
+  right: 72px;
+  width: 225px;
+  height: 225px;
 }
 
 .diamond-3 {
-  bottom: 10px;
-  left: 20%;
+  bottom: 4px;
+  left: 100px;
+}
+
+.btn-learn-more {
+  margin-top: 10px;
+  text-align: center;
+  display: inline-block;
+  background-color: #d8b836;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 24px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.btn-learn-more:hover {
+  background-color: #c4a52b;
+  transform: translateY(-1px);
 }
 
 /* Suites Section */
+.suites-standard-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(14, 24, 18, 0.58), rgba(14, 24, 18, 0.68)),
+    url("{% static 'assets/Images/standard-suite-background.webp' %}");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 172px 148px;
+  justify-items: center;
+}
+
+.suites-deluxe-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(14, 24, 18, 0.58), rgba(14, 24, 18, 0.68)),
+    url('../assets/Images/deluxe-suite-backrgound.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 172px 148px;
+  justify-items: center;
+}
+
+.suites-vip-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(14, 24, 18, 0.58), rgba(14, 24, 18, 0.68)),
+    url('../assets/Images/vip-suite-backrgound.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 172px 148px;
+  justify-items: center;
+}
+
+.suite-title,
+.price,
+.suite-description {
+  font-family: 'Tenor Sans', sans-serif;
+}
+
+.suite-title {
+  font-size: 4rem;
+  text-decoration: underline;
+  align-items: start;
+  margin-bottom: 4px;
+}
+
+.price {
+  width: 32%;
+  margin-bottom: 32px;
+  font-size: 1.2rem;
+}
+
+.price-range {
+  color:#c4a52b;
+  font-size: 1.2rem;
+}
+
+.suite-description {
+  width: 44%;
+  line-height: 28px;
+  font-size: 1.2rem;
+}
 
 /* Experiences Section */
 .experiences-section {
@@ -343,7 +648,6 @@ body, html {
 
 /* Carousel Arrows */
 .exp-arrow {
-  position: fixed; /* or absolute inside .experiences-stage */
   position: absolute;
   top: 155px;
   width: 48px;
@@ -435,18 +739,17 @@ body, html {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
-/* Collapsible Gold Details Banner */
+/* Gold Details Banner (Visible by Default) */
 .exp-details-drawer {
   width: 215px;
   min-height: 250px;
   flex: 1;
-  opacity: 0;
+  opacity: 1;
   overflow: hidden;
   margin-top: -96px;
-  background-color: #d8b836;
+  background-color: #ffffff;
   color: #161614;
-  transition: max-height 0.45s ease, opacity 0.35s ease, padding 0.35s ease;
-  padding: 112px 20px 26px 24px;
+  padding: 104px 20px 26px 24px;
   z-index: 2;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
 }
@@ -463,7 +766,7 @@ body, html {
   position: relative;
   padding-left: 14px;
   font-family: 'Tenor Sans', sans-serif;
-  font-size: 1.08rem;
+  font-size: 1rem;
   line-height: 1.32;
   color: #151513;
 }
@@ -493,24 +796,24 @@ body, html {
   height: 150px;
 }
 
-/* Gold Details Banner (Visible by Default) */
-.exp-details-drawer {
-  width: 215px;
-  opacity: 1;
-  overflow: hidden;
-  margin-top: -96px; /* Tucks behind the lower half of the diamond */
-  background-color: #d8b836;
-  color: #161614;
-  padding: 104px 20px 26px 24px;
-  z-index: 2;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
-}
-
-/* Compact 4-card layout for Dining & Culinary Add-ons */
 .exp-track.is-compact .exp-details-drawer {
   width: 206px;
   margin-top: -90px;
   padding: 92px 16px 22px 18px;
+}
+
+.btn-explore-expereinces {
+  display: inline-block;
+  background-color: #d8b836;
+  margin-top: 28px;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 24px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.25s ease, transform 0.2s ease;
 }
 
 /* Footer Section */
@@ -674,47 +977,51 @@ a {
   color: inherit;
 }
 
-/* Responsive Adjustments */
-@media (max-width: 960px) {
+.terms-and-conditions {
+  font-family: 'Tenor-Sans', sans-serif;
+  color: white; 
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.terms-and-conditions:hover {
+  color: #c4a52b;
+  text-decoration: underline;
+}
+
+.t-and-c {
+  margin-bottom: 16px;
+}
+
+/* 1. Tablet (1024px and below) */
+@media (max-width: 1024px) {
   .navbar,
   .navbar.scrolled {
-    padding: 16px 24px;
+    padding: 14px 32px;
+  }
+
+  .brand-name {
+    margin-left: 14px;
+    letter-spacing: 0.2em;
+  }
+
+  .nav-links {
+    gap: 22px;
+    margin-left: -30px;
   }
 
   .hero-section {
     padding: 24px 32px;
   }
 
-  .hero-section .nav-links {
-    display: flex;
-    gap: 14px 22px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .hero-section .nav-links a { font-size: .86rem; }
-
-  .hero-section .brand-logo { width: 52px; }
-  .hero-section .brand-name { margin-left: 10px; letter-spacing: .16em; }
-  .hero-section .nav-actions { flex-direction: row; gap: 8px; align-items: center; }
-  .hero-section .btn-book { margin-top: 0; padding: 10px 18px; font-size: 1rem; }
-  .hero-section .btn-auth { padding: 8px 12px; font-size: .82rem; }
-
   .hero-content {
     padding-left: 0;
-    margin-top: 18vh;
+    margin-top: 16vh;
   }
 
-  .hero-title .line-2 {
-    margin-left: 4%;
-  }
-
-  .hero-title .line-3 {
-    margin-left: 0;
-  }
-
-  .btn-explore {
-    margin-left: 0;
+  .booking-bar {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .about-section {
@@ -723,47 +1030,175 @@ a {
   }
 
   .about-container {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-    gap: clamp(24px, 4vw, 44px);
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .suites-standard-section,
+  .suites-deluxe-section,
+  .suites-vip-section {
+    padding: 120px 64px;
+    min-height: auto;
+  }
+
+  .price,
+  .suite-description {
+    width: 100%;
+    max-width: 540px;
+  }
+
+  .hero-section .brand-logo { width: 52px; }
+  .hero-section .brand-name { margin-left: 10px; letter-spacing: .16em; }
+  .hero-section .nav-actions { flex-direction: row; gap: 8px; align-items: center; }
+  .hero-section .btn-book { margin-top: 0; padding: 10px 18px; font-size: 1rem; }
+  .hero-section .btn-auth { padding: 8px 12px; font-size: .82rem; }
+  .experiences-section {
+    padding: 64px 32px;
+    min-height: auto;
+  }
+
+  .site-footer {
+    padding: 48px 36px 24px;
+  }
+
+  .footer-container {
+    gap: 32px;
+  }
+}
+
+/* 2. Mobile (768px and below) */
+@media (max-width: 768px) {
+  .navbar,
+  .navbar.scrolled {
+    padding: 14px 20px;
+  }
+
+  .brand-logo {
+    width: 30px;
+  }
+
+  .brand-name {
+    font-size: 0.7rem;
+    letter-spacing: 0em;
+    margin-left: 10px;
+  }
+
+  .nav-links {
+    gap: 5px;
+  }
+
+  .nav-links a {
+    font-size: 0.6rem;
+  }
+
+  .btn-book {
+    margin-top: 0;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+
+  }
+
+  .btn-auth {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  .hero-section {
+    padding: 20px;
+  }
+
+  .hero-content {
+    padding-left: 0;
+    margin-top: 18vh;
+    width: 100%;
+  }
+
+  .booking-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 50%;
+  }
+
+  .filter-group {
+    min-width: 100%;
+  }
+
+  .btn-search {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .about-section {
+    padding: 56px 20px;
+  }
+
+  .about-container {
+    margin: 0;
+    grid-template-columns: 1fr;
+    gap: 36px;
   }
 
   .diamond-gallery {
-    max-width: 420px;
-    height: 400px;
+    max-width: 320px;
+    height: 360px;
   }
 
   .diamond-card {
-    width: 145px;
-    height: 145px;
-  }
-
-  .diamond-2 {
-    width: 180px;
-    height: 180px;
-    top: 108px;
-    right: 2%;
+    width: 120px;
+    height: 120px;
   }
 
   .diamond-1 {
-    top: 16px;
-    left: 18%;
+    top: 30px;
+    left: 70px;
+  }
+
+  .diamond-2 {
+    width: 140px;
+    height: 140px;
+    top: 110px;
+    right: 12px;
   }
 
   .diamond-3 {
-    bottom: 14px;
-    left: 16%;
+    bottom: 30px;
+    left: 70px;
+  }
+
+  .suites-standard-section,
+  .suites-deluxe-section,
+  .suites-vip-section {
+    padding: 88px 24px;
+    min-height: auto;
+  }
+
+  .suite-title {
+    font-size: 2.1rem;
+  }
+
+  .price,
+  .suite-description,
+  .price-range {
+    width: 100%;
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+   .price {
+    width: 72%;
   }
 
   .experiences-section {
-    padding: 72px 24px;
+    padding: 56px 20px;
     min-height: auto;
-    background-attachment: scroll;
   }
 
   .exp-arrow {
     top: 140px;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     font-size: 1rem;
   }
 
@@ -776,23 +1211,16 @@ a {
   }
 
   .site-footer {
-    padding: 48px 28px 24px;
+    padding: 44px 20px 24px;
   }
 
   .footer-container {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 36px;
   }
 
   .footer-hours {
-    gap: 36px;
-  }
-}
-
-@media (max-width: 760px) {
-  .hero-section {
-    min-height: min(760px, 100svh);
-    padding: 20px 20px 42px;
+    gap: 32px;
   }
 
   .hero-section .navbar,

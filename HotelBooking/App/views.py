@@ -693,6 +693,9 @@ def terms(request):
 def about(request):
     return render(request, "page/about.html")
 
+def about(request):
+    return render(request, "page/about.html")
+
 # Admin dashboard login
 @staff_member_required
 def custom_admin_dashboard(request):

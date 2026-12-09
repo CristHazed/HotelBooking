@@ -20,7 +20,7 @@ urlpatterns = [
     path("book/success/<str:reservation_number>/",views.booking_success_view,name="booking_success"),
 
     # Other pages
-    path("termsofuse/", views.terms, name="terms"),
+    path("terms/", views.terms, name="terms"),
     path("about/", views.about, name="about"),
     path("receipt/<str:reservation_number>/",views.receipt,name="confirmation"),
     path("my_bookings/", views.my_bookings_view, name="my_bookings"),

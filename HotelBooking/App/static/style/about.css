@@ -1,27 +1,34 @@
-.about-page-layout,
-.about-page-layout * {
+* {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 .about-page-layout {
   display: flex;
-  width: 100%;
   min-height: 100vh;
-  background: #fff;
+  width: 100%;
+  background-color: #ffffff;
   color: #161614;
 }
 
 .about-sidebar {
-  flex: 0 0 clamp(220px, 22vw, 320px);
-  min-width: 0;
+  width: 20%;
   min-height: 100vh;
-  padding: clamp(32px, 5vw, 64px) clamp(20px, 3vw, 40px);
-  background: #053827;
+  flex-shrink: 0;
+  background-color: #053827;
+  padding: 64px 28px;
 }
 
 .about-sidebar-nav {
   position: sticky;
-  top: 28px;
+  top: 64px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -29,12 +36,11 @@
 }
 
 .about-nav-link {
-  color: #e8efe9;
+  text-decoration: none;
   font-family: 'Tenor Sans', sans-serif;
   font-size: 1rem;
-  line-height: 1.4;
-  text-decoration: none;
-  overflow-wrap: anywhere;
+  line-height: 1.35;
+  color: #e8efe9;
 }
 
 .about-nav-link:hover,
@@ -44,179 +50,285 @@
   text-underline-offset: 5px;
 }
 
-.about-content-pane {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  margin: 0;
-  padding: clamp(40px, 6vw, 88px) clamp(24px, 6vw, 96px);
+.about-book {
+  background-color: #d8b836;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 280px;
+  padding: 9px 46px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  width: 180px;
 }
 
-.about-scroll-section {
-  width: min(100%, 900px);
-  margin-inline: auto;
-  padding-bottom: clamp(40px, 6vw, 72px);
-  scroll-margin-top: 32px;
+.about-book:hover {
+  background-color: #c4a52b;
 }
 
-.about-scroll-section + .about-scroll-section {
-  padding-top: clamp(24px, 4vw, 48px);
+.about-landing {
+  background-color: rgba(35, 31, 30, 0.35);
+  border: 1px solid #ffffff;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  padding: 8px 18px;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  width: 180px;
+  align-items: center;
 }
 
-.about-hero-mark {
-  width: min(100%, 760px);
-  margin-bottom: 28px;
+.about-landing:hover {
+  background-color: #ffffff;
+  color: #231f1e;
 }
 
 .about-script-eyebrow {
-  display: block;
-  color: #123c2d;
-  font-family: 'Italianno', cursive;
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  line-height: 1;
+    font-family: "Italianno", cursive;
+    margin-left: 500px;
+    font-size: 3.5em;
 }
 
 .about-gold-title {
-  width: auto;
-  max-width: 100%;
-  color: #b89419;
-  font-family: 'Cinzel', serif;
-  font-size: clamp(2.2rem, 5.4vw, 4rem);
-  letter-spacing: .08em;
-  line-height: 1.12;
-  overflow-wrap: anywhere;
+    font-family: "Cinzel", serif;
+    color: #d8b836;
+    margin-left: 250px;
+    letter-spacing: 10%;
+    width: 100%;
+    font-size: 4em;
 }
 
 .about-subtitle {
-  width: min(100%, 64ch);
-  color: #4b514d;
-  font-family: 'Tenor Sans', sans-serif;
-  font-size: clamp(.98rem, 1.25vw, 1.08rem);
-  line-height: 1.65;
-  text-align: left;
+    font-family: 'Tenor-Sans', sans-serif;
+    width: 80%;
+    font-size: 1em;
+    text-align: center;               
+    line-height: 1.6;   
+    margin-left: 300px;
+    opacity: 0.6;
 }
 
 .about-section-heading {
-  width: auto;
-  margin: 0 0 22px;
-  color: #153c2e;
-  font-family: 'Cinzel', serif;
-  font-size: clamp(2rem, 4.3vw, 3rem);
-  letter-spacing: .04em;
-  line-height: 1.15;
-}
-
-.description1,
-.description2,
-.about-info-label,
-.about-info-list {
-  width: 100%;
-  max-width: 72ch;
-  color: #282c29;
-  font-family: 'Tenor Sans', sans-serif;
-  font-size: clamp(1rem, 1.3vw, 1.18rem);
-  letter-spacing: normal;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
+    margin-top: 100px;
+    margin-left: 250px;
+    font-family: "Cinzel", serif;
+    letter-spacing: 10%;
+    width: 100%;
+    font-size: 3em;
 }
 
 .description1,
 .description2 {
-  margin-top: 22px;
+    font-family: 'Tenor-Sans', sans-serif;
+    width: 100%;
+    font-size: 1.2em;             
+    line-height: 1.6;   
+    letter-spacing: 5%;
+    margin-left: 250px;
+    margin-top: 100px;
+}
+
+.description2 {
+    margin-top: 30px;
 }
 
 .about-info-label {
-  margin-top: 28px;
-  font-weight: 700;
+    font-family: 'Tenor-Sans', sans-serif;
+    width: 100%;
+    font-size: 1.2em;             
+    line-height: 1.6;   
+    letter-spacing: 5%;
+    margin-left: 250px;
+    margin-top: 30px;
 }
 
 .about-info-list {
-  padding-left: 1.35em;
-}
-
-.about-info-list li + li {
-  margin-top: 8px;
-}
-
-@media (max-width: 900px) {
-  .about-page-layout {
-    flex-direction: column;
-  }
-
-  .about-sidebar {
-    flex: 0 0 auto;
+    font-family: 'Tenor-Sans', sans-serif;
     width: 100%;
-    min-height: 0;
-    padding: 20px clamp(20px, 4vw, 36px);
-  }
-
-  .about-sidebar-nav {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 20px;
-  }
-
-  .about-content-pane {
-    width: 100%;
-    padding: clamp(32px, 6vw, 56px) clamp(22px, 6vw, 64px);
-  }
-
-  .about-scroll-section {
-    scroll-margin-top: 20px;
-  }
+    font-size: 1.2em;             
+    line-height: 1.6;   
+    letter-spacing: 5%;
+    margin-left: 280px;
 }
 
-@media (max-width: 600px) {
-  .about-sidebar {
-    padding: 16px 18px;
-  }
-
-  .about-sidebar-nav {
-    gap: 10px 14px;
-  }
-
-  .about-nav-link {
-    font-size: .9rem;
-  }
-
-  .about-nav-link br {
-    display: none;
-  }
-
-  .about-content-pane {
-    padding: 32px 18px 52px;
-  }
-
-  .about-hero-mark {
-    margin-bottom: 20px;
-  }
-
-  .about-scroll-section {
-    padding-bottom: 36px;
-  }
-
-  .about-scroll-section + .about-scroll-section {
-    padding-top: 24px;
-  }
-
-  .about-subtitle,
-  .description1,
-  .description2,
-  .about-info-label,
-  .about-info-list {
-    font-size: 1rem;
-    line-height: 1.65;
-  }
+.about-content-pane {
+    flex: 1;
+    padding: 64px 84px 0px;
+    max-width: 820px;
 }
 
-@media (max-width: 360px) {
-  .about-sidebar-nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.about-scroll-section {
+    padding-bottom: 54px;
+    scroll-margin-top: 48px;
+}
 
-  .about-gold-title {
-    font-size: clamp(1.9rem, 10vw, 2.2rem);
-  }
+.brand {
+    margin-left: 500px;
+}
+
+.brand-logo {
+  width: 64px;
+  height: auto;
+  object-fit: contain;
+  justify-items: start;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.brand-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.28em;
+  font-weight: 400;
+  color: #d8b836;
+  margin-left: -60px;
+}
+
+/* 1. Tablet (1024px and below) */
+@media (max-width: 1024px) {
+    .about-script-eyebrow {
+        font-family: "Italianno", cursive;
+        margin-left: 430px;
+        font-size: 3.5em;
+    }
+
+    .about-scroll-section {
+        margin-left: -150px;
+    }
+
+    .about-subtitle {
+        font-size: 0.9rem;
+        margin-left: 270px;
+        width: 60%;
+    }
+
+    .description1,
+    .description2 {
+        margin-top: 70px;
+        width: 70%;
+        font-size: 1.1em;
+    }
+
+    .description2 {
+        margin-top: 20px;
+    }
+
+    .about-info-label {
+        width: 70%;
+        font-size: 1.1em;             
+        margin-top: 30px;
+    }
+
+    .about-info-list {
+        width: 70%;
+        font-size: 1.1em;             
+    }
+
+    .about-sidebar {
+        width: 210px;
+        min-width: 190px;
+        padding: 48px 20px;
+    }
+
+    .about-content-pane {
+        padding: 48px 40px 96px;
+        max-width: 100%;
+    }
+
+    .about-gold-title {
+        font-size: 3rem;
+    }
+
+    .about-section-heading {
+        font-size: 2.3rem;
+        width: 50%;
+    }
+
+    .brand {
+    margin-left: 300px;
+}
+}
+
+/* 2. Mobile (768px and below) */
+@media (max-width: 768px) {
+    .about-book, 
+    .about-landing {
+      margin-top: 0px;
+    }
+
+    .about-page-layout {
+      flex-direction: column;
+    }
+
+    .about-sidebar {
+      width: 150%;
+      min-width: 0;
+      min-height: auto;
+      padding: 20px;
+    }
+
+    .about-sidebar-nav {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    .about-nav-link {
+      font-size: 0.9rem;
+    }
+
+    .about-nav-link br {
+      display: none; /* Keeps multi-line sidebar labels compact on mobile */
+    }
+
+    .about-content-pane {
+      padding: 36px 24px 72px;
+    }
+
+    .about-scroll-section {
+      padding-bottom: 44px;
+      scroll-margin-top: 24px;
+    }
+
+    .about-script-eyebrow {
+      font-size: 2.6rem;
+      margin-left: 370px;
+    }
+
+    .about-gold-title {
+      font-size: 2.2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .about-subtitle {
+      font-size: 0.8em;
+      width: 50%;
+    }
+
+    .about-section-heading {
+      font-size: 1.85rem;
+      margin-top: 12px;
+      margin-bottom: 16px;
+    }
+
+    .about-lushiux-hotel,
+    .description1,
+    .description2,
+    .about-info-label,
+    .about-info-list {
+      font-size: 1rem;
+      line-height: 1.65;
+      width: 50%;
+    }
+
+    .brand {
+    margin-left: 230px;
+    }
 }
