@@ -185,7 +185,7 @@ class DeluxeRoom(Room):
             
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.extra_guest_fee = Decimal('75.00')
+        self.extra_guest_fee = Decimal('400.00')
         if not self.pk:
             self.room_type = 'Deluxe'
             if self.capacity is None:
@@ -215,7 +215,7 @@ class VIPRoom(Room):
             
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.extra_guest_fee = Decimal('100.00')
+        self.extra_guest_fee = Decimal('500.00')
         if not self.pk:
             self.room_type = 'VIP'
             if self.capacity is None:
