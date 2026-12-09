@@ -44,6 +44,46 @@
   text-underline-offset: 5px;
 }
 
+
+.about-book {
+  background-color: #d8b836;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 280px;
+  padding: 9px 46px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  width: 180px;
+}
+
+.about-book:hover {
+  background-color: #c4a52b;
+}
+
+.about-landing {
+  background-color: rgba(35, 31, 30, 0.35);
+  border: 1px solid #ffffff;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  padding: 8px 18px;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  width: 180px;
+  align-items: center;
+}
+
+.about-landing:hover {
+  background-color: #ffffff;
+  color: #231f1e;
+}
+
 .about-content-pane {
   flex: 1 1 auto;
   width: auto;
