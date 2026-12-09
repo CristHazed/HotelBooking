@@ -9,63 +9,69 @@
 {% endblock %}
 
 {% block content %}
-<div class="about-page-layout"> 
-    <aside class="about-sidebar">
-        <nav class="about-sidebar-nav" aria-label="About sections">
-        <a href="#sec-about" class="about-nav-link">About Lushiux Hotel</a>
-        <a href="#sec-academic" class="about-nav-link">Academic Purpose</a>
-        <a href="#sec-team" class="about-nav-link">Meet the Team</a>
-        <a href="#sec-vision" class="about-nav-link">The Lushiux Hotel<br> Vision &amp; Stay Details</a>
-        </nav>
-    </aside>
+    <div class="about-page-layout">
+        <aside class="about-sidebar">
+            <nav class="about-sidebar-nav" aria-label="About sections">
+            <a href="#sec-about" class="about-nav-link">About Lushiux Hotel</a>
+            <a href="#sec-academic" class="about-nav-link">Academic Purpose</a>
+            <a href="#sec-team" class="about-nav-link">Meet the Team</a>
+            <a href="#sec-vision" class="about-nav-link">The Lushiux Hotel<br> Vision &amp; Stay Details</a>
+            <a href="{% url 'homepage' %}" class="about-book">Book Now</a>
+            <a href="{% url 'landing' %}" class="about-landing">Back to Landing</a>
+            </nav>
+        </aside>
 
-    <div class="about-content-pane">
-        <section id="sec-about" class="about-scroll-section">
-        <div class="about-hero-mark">
-            <span class="about-script-eyebrow">Behind</span>
-            <h1 class="about-gold-title">LUSHIUX HOTEL</h1>
-            <p class="about-subtitle">
-            Crafted above the Cebu mountain canopy—and built as a collaborative academic project by Luces, Oño, Ouano, Pepito, P., and Rosal.
+        <main class="about-content-pane">
+            <section id="sec-about" class="about-scroll-section">
+            <div class="about-hero-mark">
+                <span class="about-script-eyebrow">Behind</span>
+                <h1 class="about-gold-title">LUSHIUX HOTEL</h1>
+                <p class="about-subtitle">
+                Crafted above the Cebu mountain canopy—and built as a collaborative academic project by Luces, Oño, Ouano, Pepito, P., and Rosal.
+                </p>
+            </div>
+            <p class="description1">
+                Lushiux Hotel (The Canopy of Modern Escape) began as a shared vision combining restful highland hospitality with lush and rich environment. Developed to fulfill the requirements of our Object-Oriented Programming (OOP) and Web Systems and Technologies subjects, this project brings together structured code design, interactive web interfaces, and a cohesive hotel booking experience.
             </p>
-        </div>
-        <p class="description1">
-            Lushiux Hotel (The Canopy of Modern Escape) began as a shared vision combining restful highland hospitality with hands-on software engineering. Developed to fulfill the requirements of our Object-Oriented Programming (OOP) and Web Systems Development subjects, this project brings together structured code design, interactive web interfaces, and a cohesive hotel booking experience.
-        </p>
-        </section>
+            </section>
 
-        <section id="sec-academic" class="about-scroll-section">
-        <h2 class="about-section-heading">Academic <br>Purpose</h2>
-        <p class="description1">
-            We applied core OOP principles—such as clear structure, modular components, encapsulation, and clean data/behavior separation—so our logic stays organized, reusable, and easy to maintain as features grow.
-        </p>
-        <p class="description2">
-            From responsive HTML/CSS layouts and interactive client-side calendars/carousels to Django template views, form handling, and dynamic data flow, we built a web system connecting what users see on screen with how bookings and suites are managed behind the scenes.
-        </p>
-        </section>
+            <section id="sec-academic" class="about-scroll-section">
+            <h2 class="about-section-heading">Academic <br>Purpose</h2>
+            <p class="description1">
+                We applied core OOP principles—such as clear structure, modular components, encapsulation, and clean data/behavior separation—so our logic stays organized, reusable, and easy to maintain as features grow.
+            </p>
+            <p class="description2">
+                From responsive HTML/CSS layouts and interactive client-side booking/reservation to Django template views, form handling, and dynamic data flow, we built a web system connecting what users see on screen with how bookings and suites are managed behind the scenes.
+            </p>
+            </section>
 
-        <section id="sec-team" class="about-scroll-section">
-        <h2 class="about-section-heading">Meet the<br>Team</h2>
-        <p class="description1">
-            Every part of Lushiux Hotel—from planning the suite tiers and experiences to structuring templates, styling components, and wiring interactive features—reflects teamwork across Oño, Rosal, Pepito, P., Ouano, and Luces.
-        </p>
-        <p class="description2">
-            Working through real layout challenges, interactive UI states, and system requirements helped us turn classroom theory from OOP and Web Systems Development into a practical, working application.
-        </p>
-        </section>
+            <section id="sec-team" class="about-scroll-section">
+            <h2 class="about-section-heading">Meet the<br>Team</h2>
+            <p class="description1">
+                Every part of Lushiux Hotel—from planning the suite tiers and experiences to structuring templates, styling components, and wiring interactive features—reflects teamwork across Cristian Luces, Carl James Oño, John Kelsey Ouano, Pierre Dwayne Pepito, and Clea Jane Coe Rosal.
+            </p>
+            <p class="description2">
+                Working through real layout challenges, interactive UI states, and system requirements helped us turn classroom theory from OOP and Web Systems and Technologies into a practical, working application.
+            </p>
+            </section>
 
-        <section id="sec-vision" class="about-scroll-section">
-        <h2 class="about-section-heading">The Lushiux Hotel<br>Vision &amp; Stay<br>Details</h2>
-        <p class="description1">
-            Set along Highland Canopy Ridge in the Cebu mountains, Lushiux Hotel pairs lush forest views and outdoor adventures with calm, modern suites and curated wellness and dining experiences.
-        </p>
-        <p class="about-info-label">Resort &amp; Concierge Info:</p>
-        <ul class="about-info-list">
-            <li>Location: Highland Canopy Ridge, Cebu Mountains</li>
-            <li>Check-In / Check-Out: 3:00 PM / 12:00 PM</li>
-            <li>Contact: +639123456789 | concierge@lushiuxhotel.com</li>
-        </ul>
-        <p class="description2">Call to Action: Explore Suites or Book Now</p>
-        </section>
+            <section id="sec-vision" class="about-scroll-section">
+            <h2 class="about-section-heading">The Lushiux Hotel<br>Vision &amp; Stay<br>Details</h2>
+            <p class="description1">
+                Set along Highland Canopy Ridge in the Cebu mountains, Lushiux Hotel pairs lush forest views and outdoor adventures with calm, modern suites and curated wellness and dining experiences.
+            </p>
+            <p class="about-info-label">Resort &amp; Concierge Info:</p>
+            <ul class="about-info-list">
+                <li>Location: Highland Canopy Ridge, Cebu Mountains</li>
+                <li>Check-In / Check-Out: 2:00 PM / 11:00 AM</li>
+                <li>Contact: +639123456789 | concierge@lushiuxhotel.com</li>
+            </ul>
+            </section>
+
+            <div class="brand">
+              <img src="../../static/assets/Images/lushiux-hotel-gold-logo.webp" alt="Lushiux Hotel Logo" class="brand-logo">
+              <span class="brand-name">LUSHIUX HOTEL</span>
+            </div>
+        </main>
     </div>
-</div>
-{% endblock %}
+    {% endblock %}

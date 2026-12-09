@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, F, Min, OuterRef, Q
+from django.db.models import Count, Exists, F, Min, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -689,9 +690,6 @@ def base(request):
 
 def terms(request):
     return render(request, "page/terms.html")
-
-def about(request):
-    return render(request, "page/about.html")
 
 def about(request):
     return render(request, "page/about.html")
